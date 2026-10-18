@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "tanh01",
+  "risk_aversion": 1.0,
+  "twin": "conditioned",
+  "seed": 46,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.07560378018900946,
+        "counterfactual": 0.2614630731536577,
+        "sensitivity": 0.3479173958697935,
+        "all": 0.06405320266013301,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.03290402889251709,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.18445922296114806,
+        "counterfactual": 0.35421771088554427,
+        "sensitivity": 0.4823241162058103,
+        "all": 0.12530626531326566,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.026368796825408936,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.38431921596079804,
+        "counterfactual": 0.3647182359117956,
+        "sensitivity": 0.6650332516625831,
+        "all": 0.3178158907945397,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.029392004013061523,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.11402588317593564,
+        "counterfactual": 0.007694998251136761,
+        "sensitivity": 0.24728926197971318,
+        "all": 0.005246589716684155,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0010151863098144531,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 177.39557814598083
+}

@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "beta",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 51,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.0,
+        "counterfactual": 0.05390269513475674,
+        "sensitivity": 0.575778788939447,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.013809949159622192,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.05635281764088204,
+        "counterfactual": 0.13720686034301716,
+        "sensitivity": 0.6331816590829541,
+        "all": 0.05635281764088204,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.016644731163978577,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.24991249562478124,
+        "counterfactual": 0.0021001050052502626,
+        "sensitivity": 0.007000350017500875,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.002386666601523757,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.621196222455404,
+        "counterfactual": 0.3732074151801329,
+        "sensitivity": 0.9524309199020636,
+        "all": 0.30605106680657573,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.09145548939704895,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 282.3341681957245
+}

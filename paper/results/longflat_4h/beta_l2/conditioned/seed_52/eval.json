@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "beta",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 52,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.0007000350017500875,
+        "counterfactual": 0.003150157507875394,
+        "sensitivity": 0.25866293314665734,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.017568349838256836,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.3139656982849142,
+        "counterfactual": 0.5253762688134407,
+        "sensitivity": 0.7458872943647182,
+        "all": 0.26531326566328317,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.052100151777267456,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.3321666083304165,
+        "counterfactual": 0.00280014000700035,
+        "sensitivity": 0.0,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.03445350006222725,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.5424973767051416,
+        "counterfactual": 0.13431269674711438,
+        "sensitivity": 0.9055613850996852,
+        "all": 0.09233997901364113,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.098999859765172,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 273.8741970062256
+}

@@ -1,0 +1,61 @@
+{
+  "sharpe": {
+    "n": 20,
+    "mean_diff": 0.16697987650833307,
+    "median_diff": 0.05812814002153155,
+    "ci_low": -0.11192588540322947,
+    "ci_high": 0.45780087969359584,
+    "wins": 12,
+    "losses": 8,
+    "wilcoxon_p": 0.2773551940917969,
+    "confidence": 0.95,
+    "n_boot": 10000
+  },
+  "return": {
+    "n": 20,
+    "mean_diff": 0.054127228646344915,
+    "median_diff": 0.027893217438063556,
+    "ci_low": -0.08070980922858707,
+    "ci_high": 0.18574981587513176,
+    "wins": 12,
+    "losses": 8,
+    "wilcoxon_p": 0.4304332733154297,
+    "confidence": 0.95,
+    "n_boot": 10000
+  },
+  "bull_sharpe": {
+    "n": 20,
+    "mean_diff": -0.014806906439641155,
+    "median_diff": 0.4958855272394024,
+    "ci_low": -0.9504823414902588,
+    "ci_high": 0.8437644984165736,
+    "wins": 12,
+    "losses": 8,
+    "wilcoxon_p": 0.6742229461669922,
+    "confidence": 0.95,
+    "n_boot": 10000
+  },
+  "bear_sharpe": {
+    "n": 20,
+    "mean_diff": 0.4651795921858513,
+    "median_diff": -0.6182919046174685,
+    "ci_low": -0.6529702947588808,
+    "ci_high": 1.6587904930052388,
+    "wins": 8,
+    "losses": 12,
+    "wilcoxon_p": 0.5705966949462891,
+    "confidence": 0.95,
+    "n_boot": 10000
+  },
+  "sharpe_gap_bootstrap": {
+    "point": 0.16697987650833307,
+    "low": -0.2872735842478685,
+    "high": 0.5856355759418816,
+    "share_at_or_below_zero": 0.2205,
+    "n_seeds": 20,
+    "n_bars": 11430,
+    "block": 107,
+    "n_boot": 2000,
+    "confidence": 0.95
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "beta",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 53,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.03430171508575429,
+        "counterfactual": 0.0,
+        "sensitivity": 0.33251662583129155,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0064476728439331055,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.6314315715785789,
+        "counterfactual": 0.7343367168358418,
+        "sensitivity": 0.8449422471123557,
+        "all": 0.6261813090654532,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.13429144024848938,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.2737136856842842,
+        "counterfactual": 0.1487574378718936,
+        "sensitivity": 0.568078403920196,
+        "all": 0.12810640532026601,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.00972682237625122,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.10703043022035677,
+        "counterfactual": 0.09059111577474642,
+        "sensitivity": 0.12941587967820917,
+        "all": 0.04861839804127317,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0014629089273512363,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 282.456689119339
+}

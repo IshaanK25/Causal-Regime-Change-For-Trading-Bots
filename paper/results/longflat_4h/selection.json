@@ -1,0 +1,126 @@
+{
+  "decision": {
+    "head": "beta",
+    "risk_aversion": 2.0,
+    "fallback": false
+  },
+  "cells": [
+    {
+      "head": "clip01",
+      "risk_aversion": 1.0,
+      "passes": false,
+      "score": -0.7985264267288461,
+      "blind_position_std": 0.2771792927333187,
+      "conditioned_position_std": 0.20599567773402985,
+      "monotone_position_std": 0.17839119650512197,
+      "blind_extreme_share": 0.8148757437871893,
+      "conditioned_extreme_share": 0.8902345117255862,
+      "monotone_extreme_share": 0.9175708785439272,
+      "conditioned_ablation_v3": 0.04805740287014351
+    },
+    {
+      "head": "clip01",
+      "risk_aversion": 2.0,
+      "passes": false,
+      "score": -0.65969692595987,
+      "blind_position_std": 0.24047961516924804,
+      "conditioned_position_std": 0.1640655224485441,
+      "monotone_position_std": 0.16382849300156083,
+      "blind_extreme_share": 0.8093454672733635,
+      "conditioned_extreme_share": 0.8932446622331117,
+      "monotone_extreme_share": 0.9231711585579279,
+      "conditioned_ablation_v3": 0.06198809940497026
+    },
+    {
+      "head": "clip01",
+      "risk_aversion": 5.0,
+      "passes": false,
+      "score": -0.7314454678112825,
+      "blind_position_std": 0.1868758140141326,
+      "conditioned_position_std": 0.09958687175001571,
+      "monotone_position_std": 0.10718042350733772,
+      "blind_extreme_share": 0.8328666433321666,
+      "conditioned_extreme_share": 0.9274413720686034,
+      "monotone_extreme_share": 0.9487574378718936,
+      "conditioned_ablation_v3": 0.04445222261113056
+    },
+    {
+      "head": "tanh01",
+      "risk_aversion": 1.0,
+      "passes": true,
+      "score": -0.4576277374367033,
+      "blind_position_std": 0.27649308698951514,
+      "conditioned_position_std": 0.2667504988437745,
+      "monotone_position_std": 0.2189008311805097,
+      "blind_extreme_share": 0.2617780889044452,
+      "conditioned_extreme_share": 0.24172208610430523,
+      "monotone_extreme_share": 0.2722086104305215,
+      "conditioned_ablation_v3": 0.2569128456422821
+    },
+    {
+      "head": "tanh01",
+      "risk_aversion": 2.0,
+      "passes": true,
+      "score": -0.4450335380862398,
+      "blind_position_std": 0.26025967639403164,
+      "conditioned_position_std": 0.25903472754119117,
+      "monotone_position_std": 0.21861503704389337,
+      "blind_extreme_share": 0.20920546027301365,
+      "conditioned_extreme_share": 0.23776688834441723,
+      "monotone_extreme_share": 0.3072803640182009,
+      "conditioned_ablation_v3": 0.24522226111305567
+    },
+    {
+      "head": "tanh01",
+      "risk_aversion": 5.0,
+      "passes": true,
+      "score": -0.8269180158679311,
+      "blind_position_std": 0.24331635320030237,
+      "conditioned_position_std": 0.23449608508377695,
+      "monotone_position_std": 0.20423808518903813,
+      "blind_extreme_share": 0.18911445572278612,
+      "conditioned_extreme_share": 0.22429121456072804,
+      "monotone_extreme_share": 0.2967098354917746,
+      "conditioned_ablation_v3": 0.22747637381869096
+    },
+    {
+      "head": "beta",
+      "risk_aversion": 1.0,
+      "passes": true,
+      "score": -0.4303761344803614,
+      "blind_position_std": 0.18326752856077513,
+      "conditioned_position_std": 0.18787127582264027,
+      "monotone_position_std": 0.2234793775681596,
+      "blind_extreme_share": 0.00535526776338817,
+      "conditioned_extreme_share": 0.06821841092054604,
+      "monotone_extreme_share": 0.23654182709135457,
+      "conditioned_ablation_v3": 0.13367168358417922
+    },
+    {
+      "head": "beta",
+      "risk_aversion": 2.0,
+      "passes": true,
+      "score": -0.20047737331859727,
+      "blind_position_std": 0.17248799360153136,
+      "conditioned_position_std": 0.16548146254559723,
+      "monotone_position_std": 0.19701981908048835,
+      "blind_extreme_share": 0.0007000350017500875,
+      "conditioned_extreme_share": 0.0070703535176758845,
+      "monotone_extreme_share": 0.1807490374518726,
+      "conditioned_ablation_v3": 0.10514525726286314
+    },
+    {
+      "head": "beta",
+      "risk_aversion": 5.0,
+      "passes": true,
+      "score": -0.43568710754752904,
+      "blind_position_std": 0.19086880432632045,
+      "conditioned_position_std": 0.19808111139138987,
+      "monotone_position_std": 0.21849690501547675,
+      "blind_extreme_share": 0.006965348267413371,
+      "conditioned_extreme_share": 0.10749037451872594,
+      "monotone_extreme_share": 0.17539376968848444,
+      "conditioned_ablation_v3": 0.22838641932096607
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "tanh01",
+  "risk_aversion": 1.0,
+  "twin": "conditioned",
+  "seed": 43,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.0,
+        "counterfactual": 0.0,
+        "sensitivity": 0.17185859292964648,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.013215988874435425,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.6443822191109555,
+        "counterfactual": 0.6331816590829541,
+        "sensitivity": 0.8991949597479874,
+        "all": 0.5852292614630732,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.12899506092071533,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.21316065803290166,
+        "counterfactual": 0.1816590829541477,
+        "sensitivity": 0.46937346867343366,
+        "all": 0.1344067203360168,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0062354207038879395,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.18852745715285066,
+        "counterfactual": 0.12836656173487232,
+        "sensitivity": 0.26058062259531306,
+        "all": 0.08779293459251486,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.005066901445388794,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 178.89781665802002
+}

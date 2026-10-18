@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "beta",
+  "risk_aversion": 5.0,
+  "twin": "conditioned",
+  "seed": 43,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.0,
+        "counterfactual": 0.0,
+        "sensitivity": 0.5376268813440672,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.016746580600738525,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.6671333566678334,
+        "counterfactual": 0.0,
+        "sensitivity": 0.06545327266363318,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.11051589250564575,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.615680784039202,
+        "counterfactual": 0.44872243612180607,
+        "sensitivity": 0.9891494574728736,
+        "all": 0.36191809590479523,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.09797650575637817,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.130465197621546,
+        "counterfactual": 0.059461350122420424,
+        "sensitivity": 0.11962224554039874,
+        "all": 0.019237495627841904,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.011652667075395584,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 175.34990739822388
+}

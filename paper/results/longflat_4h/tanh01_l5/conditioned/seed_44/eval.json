@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "tanh01",
+  "risk_aversion": 5.0,
+  "twin": "conditioned",
+  "seed": 44,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.20126006300315016,
+        "counterfactual": 0.0,
+        "sensitivity": 0.0,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.04647129774093628,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.21071053552677635,
+        "counterfactual": 0.25551277563878194,
+        "sensitivity": 0.8277913895694785,
+        "all": 0.1872593629681484,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0325661301612854,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.21526076303815192,
+        "counterfactual": 0.2950647532376619,
+        "sensitivity": 0.4760238011900595,
+        "all": 0.18130906545327266,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.00927889347076416,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.18118223154949284,
+        "counterfactual": 0.1297656523259881,
+        "sensitivity": 0.5302553340328786,
+        "all": 0.10073452256033578,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.00979989767074585,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 121.23999357223511
+}

@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "tanh01",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 43,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.0,
+        "counterfactual": 0.0,
+        "sensitivity": 0.15820791039551976,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.00953000783920288,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.5981799089954498,
+        "counterfactual": 0.623381169058453,
+        "sensitivity": 0.8778438921946097,
+        "all": 0.5628281414070704,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.11256158351898193,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.2264613230661533,
+        "counterfactual": 0.2695134756737837,
+        "sensitivity": 0.4928246412320616,
+        "all": 0.2142107105355268,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.008544743061065674,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.1392095138160196,
+        "counterfactual": 0.1545995103182931,
+        "sensitivity": 0.43441762854144805,
+        "all": 0.10458202168590416,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0061775147914886475,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 122.00152707099915
+}

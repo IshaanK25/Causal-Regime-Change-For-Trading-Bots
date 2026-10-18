@@ -1,0 +1,89 @@
+{
+  "study": "synthetic",
+  "head": "beta",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 61,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear"
+      ],
+      "v3": {
+        "ablation": 0.11060553027651382,
+        "counterfactual": 0.3172858225928734,
+        "sensitivity": 0.8512425621281065,
+        "all": 0.10255512775638782,
+        "untestable_share": 0.07665383269163459,
+        "median_ablation_delta": 0.024091660976409912,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.11655582779138957,
+        "counterfactual": 0.2352117605880294,
+        "sensitivity": 0.5736786839341967,
+        "all": 0.09940497024851243,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.008507370948791504,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.2943647182359118,
+        "counterfactual": 0.00280014000700035,
+        "sensitivity": 0.023101155057752887,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.04337462782859802,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.010842952081147255,
+        "counterfactual": 0.0003497726477789437,
+        "sensitivity": 0.0062959076600209865,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.002370857633650303,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 284.3801784515381
+}

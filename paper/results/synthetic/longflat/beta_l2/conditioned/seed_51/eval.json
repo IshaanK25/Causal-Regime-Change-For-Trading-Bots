@@ -1,0 +1,89 @@
+{
+  "study": "synthetic",
+  "head": "beta",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 51,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear"
+      ],
+      "v3": {
+        "ablation": 0.0,
+        "counterfactual": 0.0,
+        "sensitivity": 0.1872593629681484,
+        "all": 0.0,
+        "untestable_share": 0.07665383269163459,
+        "median_ablation_delta": 0.004305779933929443,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.1176058802940147,
+        "counterfactual": 0.10850542527126357,
+        "sensitivity": 0.4655232761638082,
+        "all": 0.09415470773538677,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0025724172592163086,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.10010500525026252,
+        "counterfactual": 0.21631081554077705,
+        "sensitivity": 0.7546377318865943,
+        "all": 0.018200910045502276,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.010676860809326172,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.13081497026932493,
+        "counterfactual": 0.02098635886673662,
+        "sensitivity": 0.006995452955578874,
+        "all": 0.004197271773347324,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.018395841121673584,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 281.5537338256836
+}
