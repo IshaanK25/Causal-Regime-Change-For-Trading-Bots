@@ -117,3 +117,24 @@ def test_prefix_matches_full_features():
         cut["next_ret"].iloc[:-1].reset_index(drop=True),
         check_dtype=False,
     )
+
+
+def test_resample_ohlcv_builds_four_hour_candles_from_hours():
+    import pandas as pd
+
+    from crta.data import resample_ohlcv
+
+    hours = pd.DataFrame(
+        {
+            "timestamp": pd.date_range("2021-01-01", periods=8, freq="1h", tz="UTC"),
+            "open": [1.0, 2, 3, 4, 5, 6, 7, 8],
+            "high": [2.0, 9, 4, 5, 6, 7, 8, 20],
+            "low": [0.5, 1, 2, 3, 4, 0.1, 6, 7],
+            "close": [2.0, 3, 4, 5, 6, 7, 8, 9],
+            "volume": [1.0] * 8,
+        }
+    ).drop(index=6)  # a missing hour inside the second candle
+    out = resample_ohlcv(hours, "4h")
+    assert out["timestamp"].tolist() == list(pd.date_range("2021-01-01", periods=2, freq="4h", tz="UTC"))
+    assert out[["open", "high", "low", "close", "volume"]].iloc[0].tolist() == [1.0, 9.0, 0.5, 5.0, 4.0]
+    assert out[["open", "high", "low", "close", "volume"]].iloc[1].tolist() == [5.0, 20.0, 0.1, 9.0, 3.0]

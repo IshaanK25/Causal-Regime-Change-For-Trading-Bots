@@ -53,6 +53,18 @@ def _closed_only(rows: list[list], now_ms: int, width_ms: int) -> list[list]:
     return [row for row in rows if int(row[0]) + width_ms <= now_ms]
 
 
+def resample_ohlcv(df: pd.DataFrame, rule: str = "4h") -> pd.DataFrame:
+    """Coarser candles from finer ones, aligned to UTC (4h candles open at 00, 04, ... 20).
+
+    A candle with missing finer bars is built from the bars it has, as the exchange does.
+    """
+    frame = df.copy()
+    frame["timestamp"] = pd.to_datetime(frame["timestamp"], utc=True)
+    grouped = frame.set_index("timestamp").sort_index().resample(rule, label="left", closed="left")
+    out = grouped.agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
+    return out.dropna(subset=["open", "close"]).reset_index()[OHLCV_COLS]
+
+
 def _ohlcv_frame(rows: list[list]) -> pd.DataFrame:
     df = pd.DataFrame(rows, columns=OHLCV_COLS)
     if df.empty:
