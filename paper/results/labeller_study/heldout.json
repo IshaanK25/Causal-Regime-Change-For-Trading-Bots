@@ -1,0 +1,30 @@
+{
+  "labeller": "jump_l20",
+  "hit_rate": 0.4464566929133858,
+  "conditioned": {
+    "sharpe": 0.8972211251711272,
+    "total_return": 3.362983105335954,
+    "max_drawdown": -0.43224298350343504,
+    "position_mean": 0.7306733663059205,
+    "faithful_v3": 0.14225721784776904,
+    "ablation_v3": 0.17979002624671916
+  },
+  "blind": {
+    "sharpe": 0.721767139359574,
+    "total_return": 1.7860801192934472,
+    "max_drawdown": -0.4834243765984967,
+    "position_mean": 0.6803912588168471
+  },
+  "gap": {
+    "point": 0.17545398581155314,
+    "low": -0.12418761338193435,
+    "high": 0.49739780194041566,
+    "share_at_or_below_zero": 0.124,
+    "n_seeds": 1,
+    "n_bars": 11430,
+    "block": 107,
+    "n_boot": 2000,
+    "confidence": 0.95
+  },
+  "passes": 0
+}
