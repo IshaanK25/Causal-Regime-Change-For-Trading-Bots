@@ -21,3 +21,4 @@ paper/results/synthetic_dev/**/bars.parquet
 paper/results/synthetic_dev/*/frame.parquet
 paper/results/synthetic_dev/*/labels.npz
 paper/results/synthetic_dev/*/baseline_returns.parquet
+paper/results/synthetic_dev/*/labels_*.npz

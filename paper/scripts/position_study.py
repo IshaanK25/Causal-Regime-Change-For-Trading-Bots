@@ -144,10 +144,17 @@ def build(study: str) -> tuple[pd.DataFrame, list[tuple[int, int]]]:
     """
     source = STUDIES[study]["source"]
     frame4h = pd.read_parquet(source / "frame.parquet")
-    frame4h["timestamp"] = pd.to_datetime(frame4h["timestamp"], utc=True)
     probs = np.load(source / "labels.npz")["probs"]
     if len(probs) != len(frame4h):
         raise RuntimeError(f"{study}: {len(probs)} probability rows for {len(frame4h)} bars")
+    return build_frame(frame4h, probs)
+
+
+def build_frame(frame4h: pd.DataFrame, probs) -> tuple[pd.DataFrame, list[tuple[int, int]]]:
+    """The long/flat frame and fold cuts for any 4h frame and regime probabilities."""
+    frame4h = frame4h.copy()
+    frame4h["timestamp"] = pd.to_datetime(frame4h["timestamp"], utc=True)
+    probs = np.asarray(probs, dtype=float)
     out = frame4h.copy()
     momentum = momentum_features(out["close"], BARS_PER_WEEK, MOMENTUM_WEEKS)
     for col in momentum.columns:
