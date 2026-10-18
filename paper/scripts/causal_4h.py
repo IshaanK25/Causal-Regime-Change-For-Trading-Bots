@@ -45,11 +45,12 @@ from crta.dating import hindsight_phases, label_quality  # noqa: E402
 from crta.eval import PERIODS, sharpe, strategy_returns, walk_forward_bounds  # noqa: E402
 from crta.regime import LABELLER_VERSION, REGIMES, TIER1_V2, track_v2  # noqa: E402
 from crta.report import label_statistics  # noqa: E402
-from crta.stats import deflated_sharpe, per_period_sharpe, seed_summary  # noqa: E402
+from crta.stats import deflated_sharpe, paired_seed_test, per_period_sharpe, seed_sharpe_difference, seed_summary  # noqa: E402
 from crta.verify import audit_many_v3, empirical_banks, reference_weights, regime_order  # noqa: E402
 from rerun_4h import _jsonable, _system_metrics, load_frozen_frame, walk_forward_seed  # noqa: E402
 
-SEEDS = (42, 43, 44, 45, 46)
+# Seeds 42-46 are the first study; 47-61 were added so the paired test has 20 seeds.
+SEEDS = tuple(range(42, 62))
 MIN_TRAIN = 1080
 SYSTEMS = ("conditioned", "blind")
 VERIFIERS = ("legacy", "v2", "v3")
@@ -190,10 +191,10 @@ def run_all(labeller: str, jobs: int) -> None:
     write_tables(labeller)
 
 
-def _seed_rows(out: Path, phases_oos: np.ndarray) -> tuple[list[dict], dict[str, np.ndarray]]:
+def _seed_rows(out: Path, phases_oos: np.ndarray, seeds=SEEDS) -> tuple[list[dict], dict[str, np.ndarray]]:
     rows = []
     returns = {}
-    for seed in SEEDS:
+    for seed in seeds:
         seed_dir = out / "seeds" / f"seed_{seed}"
         payload = json.loads((seed_dir / "eval.json").read_text())
         bars = pd.read_parquet(seed_dir / "bars.parquet")
@@ -232,6 +233,19 @@ def _deflate(returns: dict[str, np.ndarray]) -> dict:
     return out
 
 
+def twin_comparison(by_seed: pd.DataFrame, returns: dict[str, np.ndarray], seeds, periods: int, a: str = "conditioned", b: str = "blind") -> dict:
+    """Paired seed tests of system a against b, and the seed-and-block bootstrap of their Sharpe gap."""
+    out = {}
+    for metric in ("sharpe", "return", "bull_sharpe", "bear_sharpe"):
+        col_a, col_b = f"{a}_{metric}", f"{b}_{metric}"
+        if col_a in by_seed and col_b in by_seed:
+            out[metric] = paired_seed_test(by_seed[col_a].tolist(), by_seed[col_b].tolist())
+    ret_a = np.vstack([returns[f"{a}_seed{s}"] for s in seeds])
+    ret_b = np.vstack([returns[f"{b}_seed{s}"] for s in seeds])
+    out["sharpe_gap_bootstrap"] = seed_sharpe_difference(ret_a, ret_b, periods=periods)
+    return out
+
+
 def write_tables(labeller: str) -> None:
     out = out_dir(labeller)
     frame, _labels, probs, phases = _load(out)
@@ -247,6 +261,8 @@ def write_tables(labeller: str) -> None:
     for system in SYSTEMS:
         by_seed[f"{system}_dsr"] = [deflated[f"{system}_seed{seed}"]["dsr"] for seed in SEEDS]
     summary = {col: seed_summary(by_seed[col].tolist()) for col in by_seed.columns if col != "seed"}
+    paired = twin_comparison(by_seed, ppo_returns, SEEDS, PERIODS)
+    (out / "paired.json").write_text(json.dumps(_jsonable(paired), indent=2))
     by_seed.to_csv(out / "metrics_by_seed.csv", index=False)
     pd.DataFrame([{"metric": k, **v} for k, v in summary.items()]).to_csv(out / "metrics_seed_summary.csv", index=False)
     base_rows = []
@@ -274,6 +290,7 @@ def write_tables(labeller: str) -> None:
         "n_oos_bars": int(len(phases_oos)),
         "seeds": list(SEEDS),
         "twins_seed_summary": summary,
+        "conditioned_vs_blind": paired,
         "baselines": base_rows,
         "deflated_sharpe": deflated,
         "verifier_v3_reference": json.loads(reference.read_text()) if reference.exists() else None,
@@ -286,6 +303,7 @@ def write_tables(labeller: str) -> None:
         if s["n"]:
             print(f"{key:28s} median {s['median']:+.3f}  IQR [{s['q25']:+.3f}, {s['q75']:+.3f}]  mean {s['mean']:+.3f}", flush=True)
     print(pd.DataFrame(base_rows).round(3).to_string(index=False), flush=True)
+    print(json.dumps(_jsonable(paired), indent=1), flush=True)
 
 
 def main() -> int:
