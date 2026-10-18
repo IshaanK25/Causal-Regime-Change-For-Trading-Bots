@@ -1,0 +1,59 @@
+{
+  "study": "synthetic_dev102",
+  "recipe": "study",
+  "settings": {
+    "agent": "ppo",
+    "passes": 10,
+    "gamma": 0.99
+  },
+  "head": "beta",
+  "risk_aversion": 2.0,
+  "twin": "blind",
+  "seed": 44,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bear",
+        "bull"
+      ]
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "calm",
+        "bear",
+        "crisis"
+      ]
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "calm",
+        "bear",
+        "crisis"
+      ]
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "calm",
+        "bear",
+        "crisis"
+      ]
+    }
+  ],
+  "seconds": 236.3370876312256
+}

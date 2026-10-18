@@ -1,0 +1,102 @@
+{
+  "study": "synthetic_dev100",
+  "recipe": "structured_l2_0.001",
+  "settings": {
+    "agent": "structured",
+    "feature_l2": 0.001
+  },
+  "head": "structured",
+  "risk_aversion": 2.0,
+  "twin": "blind",
+  "seed": 42,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear"
+      ],
+      "feature_weights_bps": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "intercept_bps": 4.414051986646444
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "feature_weights_bps": [
+        2.162588725860601,
+        -4.872230046739389,
+        1.4175218289487106,
+        0.2880173517027766,
+        1.0600209066148343,
+        -0.8692266650773184,
+        -7.081632054214817,
+        -3.469219018725303
+      ],
+      "intercept_bps": 25.743176555341613
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "feature_weights_bps": [
+        -0.28933635506969246,
+        -3.7797831343903225,
+        2.6051497856052195,
+        2.809129786368385,
+        1.3968270802631102,
+        2.7742050001731413,
+        -0.5281285887123943,
+        2.030775745540068
+      ],
+      "intercept_bps": 11.602511459797748
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "feature_weights_bps": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "intercept_bps": 1.3466955656035993
+    }
+  ],
+  "seconds": 2.786201000213623
+}

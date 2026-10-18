@@ -1,0 +1,51 @@
+{
+  "decision": {
+    "recipe": "structured_l2_0.1",
+    "agent": "structured",
+    "feature_l2": 0.1
+  },
+  "rule": "The fixed rule: highest median conditioned Sharpe on folds 2-3 over dev paths and seeds.",
+  "recipes": [
+    {
+      "recipe": "study",
+      "agent": "ppo",
+      "passes": 10,
+      "gamma": 0.99,
+      "score": 0.3990290109708625,
+      "blind_sharpe_median": 0.6951931144199528,
+      "gain_over_blind_mean": -0.1648158154494513,
+      "conditioned_faithful_v3": 0.005423372988103569,
+      "conditioned_position_std": 0.35748670269850125
+    },
+    {
+      "recipe": "structured_l2_0.1",
+      "agent": "structured",
+      "feature_l2": 0.1,
+      "score": 1.4727942768479863,
+      "blind_sharpe_median": 0.930834211850456,
+      "gain_over_blind_mean": 0.43020716824025723,
+      "conditioned_faithful_v3": 0.022568229531140658,
+      "conditioned_position_std": 0.36646931046204156
+    },
+    {
+      "recipe": "structured_l2_0.001",
+      "agent": "structured",
+      "feature_l2": 0.001,
+      "score": 1.1355083518920077,
+      "blind_sharpe_median": 0.5571076626233985,
+      "gain_over_blind_mean": 0.5040321403851113,
+      "conditioned_faithful_v3": 0.010321903428971308,
+      "conditioned_position_std": 0.37907344457332
+    },
+    {
+      "recipe": "structured_l2_1e-05",
+      "agent": "structured",
+      "feature_l2": 1e-05,
+      "score": 0.8427714412526297,
+      "blind_sharpe_median": 0.7966809610821275,
+      "gain_over_blind_mean": 0.19292694510711275,
+      "conditioned_faithful_v3": 0.00831000699790063,
+      "conditioned_position_std": 0.3166239803202728
+    }
+  ]
+}

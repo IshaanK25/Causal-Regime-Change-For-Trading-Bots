@@ -1,5 +1,10 @@
 {
   "study": "longflat_4h",
+  "recipe": "study",
+  "settings": {
+    "passes": 10,
+    "gamma": 0.99
+  },
   "decision": {
     "head": "beta",
     "risk_aversion": 2.0,
@@ -368,5 +373,6 @@
         "confidence": 0.95
       }
     }
-  }
+  },
+  "positive_control_pass": 0
 }

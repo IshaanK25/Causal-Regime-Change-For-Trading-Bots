@@ -1,0 +1,94 @@
+{
+  "study": "synthetic_dev101",
+  "recipe": "study",
+  "settings": {
+    "agent": "ppo",
+    "passes": 10,
+    "gamma": 0.99
+  },
+  "head": "beta",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 43,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.0,
+        "counterfactual": 0.0,
+        "sensitivity": 0.0,
+        "all": 0.0,
+        "untestable_share": 0.6573328666433321,
+        "median_ablation_delta": 0.02042427659034729,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "calm",
+        "crisis",
+        "bear"
+      ],
+      "v3": {
+        "ablation": 0.1487574378718936,
+        "counterfactual": 0.0,
+        "sensitivity": 0.1641582079103955,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.023784644901752472,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "calm",
+        "crisis",
+        "bear"
+      ],
+      "v3": {
+        "ablation": 0.22506125306265312,
+        "counterfactual": 0.00035001750087504374,
+        "sensitivity": 0.12005600280014,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.012285113334655762,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "calm",
+        "bull",
+        "crisis",
+        "bear"
+      ],
+      "v3": {
+        "ablation": 0.10038474991255684,
+        "counterfactual": 0.0,
+        "sensitivity": 0.0006995452955578874,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0004744340039906092,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 269.98346424102783
+}
