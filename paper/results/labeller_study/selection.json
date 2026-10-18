@@ -1,0 +1,30 @@
+{
+  "chosen": "jump_l20",
+  "rule": "fixed before any of these runs: on the dev paths 100-103 the labeller whose inputs give\nthe structured bot (recipe structured_l2_0.1, the BTC-chosen risk aversion) the highest\nmedian conditioned Sharpe on folds 2-3 is chosen; the share of bars it names correctly is\nreported beside it. The chosen labeller alone is then scored once on the held-out synthetic\npath (all four folds; it passes if the block-bootstrap interval of the conditioned-minus-\nblind Sharpe lies above zero) and run unchanged on BTC (folds 2-3).",
+  "labellers": [
+    {
+      "labeller": "guard_dd",
+      "score": 0.729011527918143,
+      "hit_rate_median": 0.4145669291338583,
+      "blind_sharpe_median": 0.930834211850456,
+      "gap_median": -0.3026112818981498,
+      "faithful_v3_median": 0.19594121763470956
+    },
+    {
+      "labeller": "jump_l20",
+      "score": 0.9051640496685456,
+      "hit_rate_median": 0.4104549431321085,
+      "blind_sharpe_median": 0.930834211850456,
+      "gap_median": -0.025670162181910317,
+      "faithful_v3_median": 0.009972008397480758
+    },
+    {
+      "labeller": "wk_w42",
+      "score": 0.7260920208766632,
+      "hit_rate_median": 0.6947944006999125,
+      "blind_sharpe_median": 0.930834211850456,
+      "gap_median": -0.32310082435633725,
+      "faithful_v3_median": 0.1224632610216935
+    }
+  ]
+}
