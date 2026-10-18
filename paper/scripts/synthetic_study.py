@@ -15,6 +15,8 @@ Steps
   tables   seed summaries, paired conditioned-vs-blind tests and deflated Sharpe ratios.
   tracker  the guarded causal tracker run on the synthetic features, scored against the
            true regimes: can our labeller recover regimes that exist?
+  dev      the same market on other paths (seeds 100, 101, ...) under synthetic_dev/:
+           the only place where agent recipes are tuned. The study path is held out.
 The long/flat twins run through position_study.py --study synthetic.
 
 Usage:
@@ -22,6 +24,7 @@ Usage:
   .venv-cpu/Scripts/python paper/scripts/synthetic_study.py twins --jobs 12
   .venv-cpu/Scripts/python paper/scripts/synthetic_study.py tables
   .venv-cpu/Scripts/python paper/scripts/synthetic_study.py tracker
+  .venv-cpu/Scripts/python paper/scripts/synthetic_study.py dev --path 100
 """
 
 from __future__ import annotations
@@ -52,6 +55,8 @@ from crta.synthetic import DEFAULT_MARKET, STUDY_SEED, filtered_probs, simulate_
 from rerun_4h import _jsonable, walk_forward_seed  # noqa: E402
 
 OUT = ROOT / "paper" / "results" / "synthetic"
+DEV = ROOT / "paper" / "results" / "synthetic_dev"
+TRACKER_OUT = ROOT / "paper" / "results" / "synthetic_tracker"
 TWINS_OUT = OUT / "twins"
 N_CANDLES = 12544  # the length of the frozen BTC/USDT prefix
 MIN_TRAIN = 1080
@@ -75,33 +80,39 @@ def _hit_rates(pred_idx: np.ndarray, states: np.ndarray) -> dict:
     return out
 
 
-def prepare() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    if (OUT / "frame.parquet").exists() and (OUT / "labels.npz").exists():
-        print("synthetic market already prepared", flush=True)
+def dev_dir(path_seed: int) -> Path:
+    return DEV / f"path_{int(path_seed)}"
+
+
+def prepare(path_seed: int = STUDY_SEED, out: Path = OUT) -> None:
+    if path_seed != STUDY_SEED and out == OUT:
+        raise ValueError("dev paths go under synthetic_dev/, never into the held-out study folder")
+    out.mkdir(parents=True, exist_ok=True)
+    if (out / "frame.parquet").exists() and (out / "labels.npz").exists():
+        print(f"synthetic path {path_seed} already prepared", flush=True)
         return
-    ohlcv, states_all = simulate_market(N_CANDLES, DEFAULT_MARKET, seed=STUDY_SEED)
+    ohlcv, states_all = simulate_market(N_CANDLES, DEFAULT_MARKET, seed=path_seed)
     probs_all = filtered_probs(np.log(ohlcv["close"].to_numpy()) - np.log(ohlcv["close"].shift(1).to_numpy()), DEFAULT_MARKET)
     frame = model_frame(ohlcv)
     rows = np.searchsorted(ohlcv["timestamp"].to_numpy(), frame["timestamp"].to_numpy())
     probs, states = probs_all[rows], states_all[rows]
     labels = np.array(REGIMES)[np.argmax(probs, axis=1)]
     phases = hindsight_phases(frame["close"].to_numpy(dtype=float))
-    frame.to_parquet(OUT / "frame.parquet", index=False)
-    np.savez_compressed(OUT / "labels.npz", labels=labels, probs=probs, states=states, phases=phases.astype(str))
+    frame.to_parquet(out / "frame.parquet", index=False)
+    np.savez_compressed(out / "labels.npz", labels=labels, probs=probs, states=states, phases=phases.astype(str))
     oos = slice(MIN_TRAIN, len(frame))
     true_names = np.array(REGIMES)[states]
     market = {
         "spec": asdict(DEFAULT_MARKET),
-        "path_seed": STUDY_SEED,
+        "path_seed": int(path_seed),
         "n_candles": N_CANDLES,
         "n_model_bars": int(len(frame)),
         "true_share_oos": {name: float(np.mean(true_names[oos] == name)) for name in REGIMES},
         "oracle_hit_rate_oos": _hit_rates(np.argmax(probs[oos], axis=1), states[oos]),
     }
-    (OUT / "market.json").write_text(json.dumps(_jsonable(market), indent=2))
-    write_baselines(OUT, frame, probs, phases)
-    (OUT / "reference_policies.json").write_text(json.dumps(_jsonable(reference_check(frame, probs)), indent=2))
+    (out / "market.json").write_text(json.dumps(_jsonable(market), indent=2))
+    write_baselines(out, frame, probs, phases)
+    (out / "reference_policies.json").write_text(json.dumps(_jsonable(reference_check(frame, probs)), indent=2))
     print(json.dumps(_jsonable(market), indent=1), flush=True)
 
 
@@ -181,6 +192,10 @@ def tracker() -> None:
         "tracker_share_oos": {name: float(np.mean(labels[oos] == name)) for name in REGIMES},
     }
     (OUT / "tracker.json").write_text(json.dumps(_jsonable(result), indent=2))
+    # The same market fed our own tracker's probabilities, for position_study.py --study synthetic_tracker.
+    TRACKER_OUT.mkdir(parents=True, exist_ok=True)
+    frame.to_parquet(TRACKER_OUT / "frame.parquet", index=False)
+    np.savez_compressed(TRACKER_OUT / "labels.npz", labels=np.asarray(labels), probs=probs, states=packed["states"])
     print(json.dumps(_jsonable(result), indent=1), flush=True)
 
 
@@ -192,6 +207,8 @@ def main() -> int:
     p.add_argument("--jobs", type=int, default=12)
     sub.add_parser("tables")
     sub.add_parser("tracker")
+    p = sub.add_parser("dev")
+    p.add_argument("--path", type=int, required=True)
     args = parser.parse_args()
     if args.cmd == "prepare":
         prepare()
@@ -199,6 +216,10 @@ def main() -> int:
         twins(args.jobs)
     elif args.cmd == "tables":
         tables()
+    elif args.cmd == "dev":
+        if args.path == STUDY_SEED:
+            raise SystemExit(f"path {STUDY_SEED} is the held-out study path")
+        prepare(args.path, dev_dir(args.path))
     else:
         tracker()
     return 0

@@ -171,8 +171,14 @@ def train_daily(
     ent_coef: float = 0.0,
     device: str = "cpu",
     threads: int = 1,
+    gamma: float = 0.99,
 ):
-    """PPO with the study's 4h settings (lr 3e-4, gamma 0.99, GAE 0.95, 256-step rollouts, batch 64)."""
+    """PPO with the study's 4h settings (lr 3e-4, GAE 0.95, 256-step rollouts, batch 64).
+
+    ``gamma`` defaults to the study's 0.99. One bar's reward depends on later decisions
+    only through the turnover cost, so a small gamma keeps later market noise out of
+    each decision's advantage.
+    """
     import torch
     from stable_baselines3 import PPO
 
@@ -190,7 +196,7 @@ def train_daily(
         n_steps=n_steps,
         batch_size=min(64, n_steps),
         learning_rate=3e-4,
-        gamma=0.99,
+        gamma=float(gamma),
         gae_lambda=0.95,
         ent_coef=ent_coef,
         policy_kwargs={
@@ -227,6 +233,7 @@ def walk_forward_cell(
     deltas: dict | None = None,
     passes: int = PASSES,
     min_timesteps: int = MIN_TIMESTEPS,
+    ppo_kwargs: dict | None = None,
 ) -> tuple[pd.DataFrame, list[dict]]:
     """Train one twin per fold on the rows before the fold, trade the fold, audit it.
 
@@ -256,6 +263,7 @@ def walk_forward_cell(
             scaler=scaler,
             monotone=twin == "monotone",
             regime_rank=regime_rank_vector(order) if twin == "monotone" else None,
+            **(ppo_kwargs or {}),
         )
         pos = run_positions(model, test, include, head, scaler, start=carry)
         before = np.concatenate([[carry], pos[:-1]])

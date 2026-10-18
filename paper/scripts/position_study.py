@@ -18,6 +18,17 @@ highest median conditioned Sharpe on folds 0-1 wins; if none passes the highest 
 wins and the failure is recorded. The synthetic study is never used to choose: it reuses
 the cell chosen on BTC.
 
+Recipes. The PPO settings of that first run (gamma 0.99, ten passes over the training
+rows) are the "study" recipe, whose results keep their folders. The other recipes are the
+regime-structured bot of crta.structured at three feature penalties; they write under
+recipe_<name>/. All recipes are tuned only on dev paths of the synthetic market
+(synthetic_dev100-103; folds 2-3; PPO on seeds 42-44, the deterministic structured bot on
+one; the BTC-chosen risk aversion), by a rule fixed before the tuning ran: the recipe with
+the highest median conditioned Sharpe over those paths and seeds wins. The winner is then
+judged once on the held-out synthetic path (study "synthetic"): it passes the positive
+control if the 95% seed-and-block bootstrap interval of the conditioned-minus-blind Sharpe
+lies above zero. It is then run unchanged on BTC.
+
 The chosen cell is then trained on seeds 42-61. The report gives folds 2-3 for BTC (never
 used to choose) and all four folds for the synthetic market, beside buy-and-hold, 2/4/8-week
 momentum and the regime rule, with paired seed tests of each regime twin against the
@@ -29,6 +40,10 @@ Usage:
   .venv-cpu/Scripts/python paper/scripts/position_study.py seeds --study longflat_4h --jobs 12
   .venv-cpu/Scripts/python paper/scripts/position_study.py report --study longflat_4h
   (then the same seeds and report steps with --study synthetic)
+  .venv-cpu/Scripts/python paper/scripts/position_study.py tune --jobs 12
+  .venv-cpu/Scripts/python paper/scripts/position_study.py tune-select
+  .venv-cpu/Scripts/python paper/scripts/position_study.py seeds --study synthetic --recipe <name> --jobs 12
+  .venv-cpu/Scripts/python paper/scripts/position_study.py report --study synthetic --recipe <name>
 """
 
 from __future__ import annotations
@@ -54,13 +69,23 @@ from crta.eval import PERIODS, max_drawdown, strategy_returns, walk_forward_boun
 from crta.predictability import momentum_features  # noqa: E402
 from crta.regime import REGIMES  # noqa: E402
 from crta.stats import deflated_sharpe, paired_seed_test, per_period_sharpe, seed_sharpe_difference, seed_summary  # noqa: E402
+from crta.structured import STRUCTURED_TWINS, walk_forward_structured  # noqa: E402
 from rerun_4h import _jsonable  # noqa: E402
 
 RESULTS = ROOT / "paper" / "results"
+DEV = RESULTS / "synthetic_dev"
+DEV_PATHS = (100, 101, 102, 103)
 STUDIES = {
     "longflat_4h": {"out": RESULTS / "longflat_4h", "source": RESULTS / "causal_4h_guard_dd", "eval_folds": (2, 3)},
     "synthetic": {"out": RESULTS / "synthetic" / "longflat", "source": RESULTS / "synthetic", "eval_folds": (0, 1, 2, 3)},
+    # The held-out synthetic path fed the guarded causal tracker instead of the oracle.
+    "synthetic_tracker": {"out": RESULTS / "synthetic_tracker" / "longflat", "source": RESULTS / "synthetic_tracker", "eval_folds": (0, 1, 2, 3)},
+    **{
+        f"synthetic_dev{path}": {"out": DEV / f"path_{path}" / "longflat", "source": DEV / f"path_{path}", "eval_folds": (2, 3)}
+        for path in DEV_PATHS
+    },
 }
+DEV_STUDIES = tuple(f"synthetic_dev{path}" for path in DEV_PATHS)
 SELECTION_STUDY = "longflat_4h"
 HEADS = ("clip01", "tanh01", "beta")
 LAMBDAS = (1.0, 2.0, 5.0)
@@ -70,6 +95,33 @@ SELECT_FOLDS = (0, 1)
 MIN_TRAIN = 1080
 EXTREME = 0.05
 CONSERVATIVE_TRIALS = 200
+# Trainer recipes. "study" is the PPO recipe of the first run. A discount of 0 and three
+# times the training passes were tried for PPO on dev path 100 first and did not help, so
+# the tuning set is that recipe against the structured bot at three feature penalties.
+STRUCTURED_L2 = (1e-1, 1e-3, 1e-5)
+RECIPES = {
+    "study": {"agent": "ppo", "passes": 10, "gamma": 0.99},
+    **{f"structured_l2_{l2:g}": {"agent": "structured", "feature_l2": l2} for l2 in STRUCTURED_L2},
+}
+TUNE_SEEDS = (42, 43, 44)
+TUNE_FOLDS = (2, 3)
+# The structured bot trains full-batch and deterministically: one seed is all there is.
+STRUCTURED_SEEDS = (42,)
+
+
+def _twins(recipe: str) -> tuple[str, ...]:
+    return TWINS if RECIPES[recipe]["agent"] == "ppo" else STRUCTURED_TWINS
+
+
+def _seeds(recipe: str, tuning: bool = False) -> tuple[int, ...]:
+    if RECIPES[recipe]["agent"] == "structured":
+        return STRUCTURED_SEEDS
+    return TUNE_SEEDS if tuning else SEEDS
+
+
+def _cell_head(recipe: str, decision: dict) -> str:
+    """The PPO action head chosen on BTC, or "structured" for the structured bot."""
+    return decision["head"] if RECIPES[recipe]["agent"] == "ppo" else "structured"
 
 
 def _sharpe(ret) -> float | None:
@@ -107,21 +159,36 @@ def build(study: str) -> tuple[pd.DataFrame, list[tuple[int, int]]]:
     return out, bounds
 
 
-def _cell_dir(study: str, head: str, lam: float, twin: str, seed: int) -> Path:
-    return STUDIES[study]["out"] / f"{head}_l{lam:g}" / twin / f"seed_{seed}"
+def _recipe_root(study: str, recipe: str = "study") -> Path:
+    if recipe not in RECIPES:
+        raise ValueError(f"unknown recipe {recipe}, expected one of {sorted(RECIPES)}")
+    out = STUDIES[study]["out"]
+    return out if recipe == "study" else out / f"recipe_{recipe}"
 
 
-def run_job(spec: tuple[str, str, float, str, int]) -> str:
-    study, head, lam, twin, seed = spec
-    out = _cell_dir(study, head, lam, twin, seed)
+def _cell_dir(study: str, head: str, lam: float, twin: str, seed: int, recipe: str = "study") -> Path:
+    return _recipe_root(study, recipe) / f"{head}_l{lam:g}" / twin / f"seed_{seed}"
+
+
+def run_job(spec: tuple) -> str:
+    study, head, lam, twin, seed, *rest = spec
+    recipe = rest[0] if rest else "study"
+    out = _cell_dir(study, head, lam, twin, seed, recipe)
     if (out / "eval.json").exists():
         return f"skip {spec}"
     t0 = time.time()
     frame, bounds = build(study)
-    bars, folds = walk_forward_cell(frame, bounds, twin, head, lam, seed, LONG_FLAT_DELTAS)
+    settings = RECIPES[recipe]
+    if settings["agent"] == "structured":
+        bars, folds = walk_forward_structured(frame, bounds, twin, lam, settings["feature_l2"], LONG_FLAT_DELTAS)
+    else:
+        bars, folds = walk_forward_cell(
+            frame, bounds, twin, head, lam, seed, LONG_FLAT_DELTAS, passes=settings["passes"], ppo_kwargs={"gamma": settings["gamma"]}
+        )
     out.mkdir(parents=True, exist_ok=True)
     bars.to_parquet(out / "bars.parquet", index=False)
-    payload = {"study": study, "head": head, "risk_aversion": lam, "twin": twin, "seed": seed, "folds": folds, "seconds": time.time() - t0}
+    payload = {"study": study, "recipe": recipe, "settings": settings, "head": head, "risk_aversion": lam, "twin": twin,
+               "seed": seed, "folds": folds, "seconds": time.time() - t0}
     (out / "eval.json").write_text(json.dumps(_jsonable(payload), indent=2))
     return f"done {spec} in {time.time() - t0:.0f}s"
 
@@ -138,8 +205,8 @@ def grid(study: str, jobs: int) -> None:
     _run_many([(study, h, lam, tw, s) for h, lam, tw, s in itertools.product(HEADS, LAMBDAS, TWINS, GRID_SEEDS)], jobs)
 
 
-def _cell_stats(study: str, head: str, lam: float, twin: str, seed: int, folds: tuple[int, ...]) -> dict:
-    out = _cell_dir(study, head, lam, twin, seed)
+def _cell_stats(study: str, head: str, lam: float, twin: str, seed: int, folds: tuple[int, ...], recipe: str = "study") -> dict:
+    out = _cell_dir(study, head, lam, twin, seed, recipe)
     bars = pd.read_parquet(out / "bars.parquet")
     payload = json.loads((out / "eval.json").read_text())
     sub = bars[bars["fold"].isin(folds)]
@@ -200,9 +267,59 @@ def _decision() -> dict:
     return json.loads((STUDIES[SELECTION_STUDY]["out"] / "selection.json").read_text())["decision"]
 
 
-def seeds(study: str, jobs: int) -> None:
+def seeds(study: str, jobs: int, recipe: str = "study") -> None:
+    if study in DEV_STUDIES:
+        raise SystemExit("dev paths are for tuning only; use tune")
     d = _decision()
-    _run_many([(study, d["head"], d["risk_aversion"], tw, s) for tw in TWINS for s in SEEDS], jobs)
+    head = _cell_head(recipe, d)
+    _run_many([(study, head, d["risk_aversion"], tw, s, recipe) for tw in _twins(recipe) for s in _seeds(recipe)], jobs)
+
+
+def tune(jobs: int) -> None:
+    """Every recipe on the dev paths, blind and conditioned twins."""
+    d = _decision()
+    specs = [
+        (study, _cell_head(recipe, d), d["risk_aversion"], tw, s, recipe)
+        for recipe in RECIPES
+        for study in DEV_STUDIES
+        for tw in ("blind", "conditioned")
+        for s in _seeds(recipe, tuning=True)
+    ]
+    _run_many(specs, jobs)
+
+
+def tune_select() -> dict:
+    """The fixed rule: highest median conditioned Sharpe on folds 2-3 over dev paths and seeds."""
+    d = _decision()
+    rows = []
+    for recipe in RECIPES:
+        head = _cell_head(recipe, d)
+        stats = {
+            tw: [_cell_stats(st, head, d["risk_aversion"], tw, s, TUNE_FOLDS, recipe) for st in DEV_STUDIES for s in _seeds(recipe, True)]
+            for tw in ("blind", "conditioned")
+        }
+        cond = [x["sharpe"] for x in stats["conditioned"]]
+        blind = [x["sharpe"] for x in stats["blind"]]
+        rows.append(
+            {
+                "recipe": recipe,
+                **RECIPES[recipe],
+                "score": seed_summary(cond)["median"],
+                "blind_sharpe_median": seed_summary(blind)["median"],
+                "gain_over_blind_mean": paired_seed_test(cond, blind)["mean_diff"],
+                "conditioned_faithful_v3": seed_summary([x["faithful_v3"] for x in stats["conditioned"]])["median"],
+                "conditioned_position_std": seed_summary([x["position_std"] for x in stats["conditioned"]])["median"],
+            }
+        )
+    table = pd.DataFrame(rows)
+    best = table.loc[table["score"].idxmax()]
+    decision = {"recipe": best["recipe"], **RECIPES[best["recipe"]]}
+    DEV.mkdir(parents=True, exist_ok=True)
+    table.to_csv(DEV / "tuning.csv", index=False)
+    (DEV / "tuning.json").write_text(json.dumps(_jsonable({"decision": decision, "rule": tune_select.__doc__, "recipes": rows}), indent=2))
+    print(table.round(3).to_string(index=False))
+    print(json.dumps(_jsonable(decision)), flush=True)
+    return decision
 
 
 def _baselines(study: str, frame: pd.DataFrame, bounds, folds) -> dict[str, np.ndarray]:
@@ -217,36 +334,47 @@ def _baselines(study: str, frame: pd.DataFrame, bounds, folds) -> dict[str, np.n
     return out
 
 
-def _trial_returns(study: str, folds) -> dict[str, np.ndarray]:
-    """Every trained cell and seed on the reported folds: the grid (BTC only) and the extra seeds."""
+def _trial_returns(study: str, folds, recipe: str = "study") -> dict[str, np.ndarray]:
+    """Every trained cell and seed on the reported folds: the grid (BTC only), the extra seeds,
+    and the seeds of a later recipe when one is reported."""
     d = _decision()
     trials = {}
     cells = list(itertools.product(HEADS, LAMBDAS)) if study == SELECTION_STUDY else [(d["head"], d["risk_aversion"])]
-    for (head, lam), tw in itertools.product(cells, TWINS):
+    # Studies other than BTC count the PPO study-recipe runs only when they were made.
+    ran_ppo = study == SELECTION_STUDY or _cell_dir(study, d["head"], d["risk_aversion"], "blind", SEEDS[0]).exists()
+    for (head, lam), tw in itertools.product(cells if ran_ppo else [], TWINS):
         seed_list = SEEDS if (head, lam) == (d["head"], d["risk_aversion"]) else GRID_SEEDS
         for s in seed_list:
             trials[f"{head}_l{lam:g}_{tw}_{s}"] = _cell_stats(study, head, lam, tw, s, folds)["returns"]
+    if recipe != "study":
+        head = _cell_head(recipe, d)
+        for tw, s in itertools.product(_twins(recipe), _seeds(recipe)):
+            trials[f"{recipe}_{tw}_{s}"] = _cell_stats(study, head, d["risk_aversion"], tw, s, folds, recipe)["returns"]
     return trials
 
 
-def report(study: str) -> None:
+def report(study: str, recipe: str = "study") -> None:
+    if study in DEV_STUDIES:
+        raise SystemExit("dev paths are for tuning only; use tune-select")
     d = _decision()
     folds = STUDIES[study]["eval_folds"]
-    out = STUDIES[study]["out"]
+    out = _recipe_root(study, recipe)
     frame, bounds = build(study)
     base = _baselines(study, frame, bounds, folds)
-    trial_returns = {**_trial_returns(study, folds), **{f"baseline_{k}": v for k, v in base.items()}}
+    trial_returns = {**_trial_returns(study, folds, recipe), **{f"baseline_{k}": v for k, v in base.items()}}
     trials = [per_period_sharpe(r) for r in trial_returns.values()]
-    cells = {tw: [_cell_stats(study, d["head"], d["risk_aversion"], tw, s, folds) for s in SEEDS] for tw in TWINS}
-    summary = {"study": study, "decision": d, "eval_folds": list(folds), "seeds": list(SEEDS), "n_trials": len(trials), "twins": {}, "baselines": {}, "paired": {}}
+    head, twins, seed_list = _cell_head(recipe, d), _twins(recipe), _seeds(recipe)
+    cells = {tw: [_cell_stats(study, head, d["risk_aversion"], tw, s, folds, recipe) for s in seed_list] for tw in twins}
+    summary = {"study": study, "recipe": recipe, "settings": RECIPES[recipe], "decision": d, "eval_folds": list(folds),
+               "seeds": list(seed_list), "n_trials": len(trials), "twins": {}, "baselines": {}, "paired": {}}
     rows = []
     keys = ("sharpe", "total_return", "max_drawdown", "position_std", "extreme_share", "ablation_v3", "faithful_v3")
-    for tw in TWINS:
+    for tw in twins:
         block = {key: seed_summary([c[key] for c in cells[tw]]) for key in keys}
         block["dsr"] = seed_summary([deflated_sharpe(c["returns"], trials)["dsr"] for c in cells[tw]])
         summary["twins"][tw] = block
         rows.append({"twin": tw, **{f"{k}_median": v["median"] for k, v in block.items()}, **{f"{k}_iqr": v["iqr"] for k, v in block.items()}})
-    for tw in ("conditioned", "monotone"):
+    for tw in (t for t in twins if t != "blind"):
         summary["paired"][f"{tw}_vs_blind"] = {
             "sharpe": paired_seed_test([c["sharpe"] for c in cells[tw]], [c["sharpe"] for c in cells["blind"]]),
             "total_return": paired_seed_test([c["total_return"] for c in cells[tw]], [c["total_return"] for c in cells["blind"]]),
@@ -262,6 +390,8 @@ def report(study: str) -> None:
             "dsr": deflated_sharpe(ret, trials)["dsr"],
             "dsr_conservative": deflated_sharpe(ret, trials, n_trials=max(CONSERVATIVE_TRIALS, len(trials)))["dsr"],
         }
+    gap = summary["paired"]["conditioned_vs_blind"]["sharpe_gap_bootstrap"]
+    summary["positive_control_pass"] = bool(gap["low"] > 0.0)
     out.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(out / "report_twins.csv", index=False)
     pd.DataFrame([{"system": k, **v} for k, v in summary["baselines"].items()]).to_csv(out / "report_baselines.csv", index=False)
@@ -272,6 +402,7 @@ def report(study: str) -> None:
         print(pd.DataFrame(rows)[cols].round(3).to_string(index=False))
         print(pd.DataFrame([{"system": k, **v} for k, v in summary["baselines"].items()]).round(3).to_string(index=False))
     print(json.dumps(_jsonable(summary["paired"]), indent=1), flush=True)
+    print("conditioned-minus-blind Sharpe interval above zero:", summary["positive_control_pass"], flush=True)
 
 
 def main() -> int:
@@ -282,15 +413,24 @@ def main() -> int:
         p.add_argument("--study", choices=sorted(STUDIES), required=True)
         if name in ("grid", "seeds"):
             p.add_argument("--jobs", type=int, default=12)
+        if name in ("seeds", "report"):
+            p.add_argument("--recipe", choices=sorted(RECIPES), default="study")
+    p = sub.add_parser("tune")
+    p.add_argument("--jobs", type=int, default=12)
+    sub.add_parser("tune-select")
     args = parser.parse_args()
     if args.cmd == "grid":
         grid(args.study, args.jobs)
     elif args.cmd == "select":
         select(args.study)
     elif args.cmd == "seeds":
-        seeds(args.study, args.jobs)
+        seeds(args.study, args.jobs, args.recipe)
+    elif args.cmd == "tune":
+        tune(args.jobs)
+    elif args.cmd == "tune-select":
+        tune_select()
     else:
-        report(args.study)
+        report(args.study, args.recipe)
     return 0
 
 

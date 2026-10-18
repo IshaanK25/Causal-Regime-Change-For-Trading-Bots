@@ -79,3 +79,27 @@ def test_walk_forward_cell_trades_each_fold_and_audits_only_regime_twins(twin):
 def test_walk_forward_cell_rejects_an_unknown_twin():
     with pytest.raises(ValueError):
         walk_forward_cell(_daily(), [(80, 140)], "oracle", "beta", 2.0, seed=0)
+
+
+def test_train_daily_keeps_the_study_discount_unless_told_otherwise():
+    daily = _daily()
+    scaler = Scaler.fit(daily[list(DAILY_FEATURES)].to_numpy())
+    default = train_daily(daily, True, "beta", 2.0, seed=0, timesteps=256, scaler=scaler)
+    myopic = train_daily(daily, True, "beta", 2.0, seed=0, timesteps=256, scaler=scaler, gamma=0.0)
+    assert default.gamma == 0.99
+    assert myopic.gamma == 0.0
+
+
+def test_walk_forward_cell_passes_ppo_settings_to_the_trainer(monkeypatch):
+    import crta.daily as daily_mod
+
+    seen = []
+    real = daily_mod.train_daily
+
+    def spy(*args, **kwargs):
+        seen.append(kwargs.get("gamma"))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(daily_mod, "train_daily", spy)
+    walk_forward_cell(_daily(), [(80, 140)], "conditioned", "beta", 2.0, seed=0, passes=1, min_timesteps=256, ppo_kwargs={"gamma": 0.5})
+    assert seen == [0.5]

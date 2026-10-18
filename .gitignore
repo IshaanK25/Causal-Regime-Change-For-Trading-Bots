@@ -16,3 +16,8 @@ paper/results/causal_4h_guard_dd/seeds/seed_6[0-1]/*.zip
 paper/results/synthetic/twins/seeds/*/*.zip
 paper/results/longflat_4h/*/*/*/bars.parquet
 paper/results/synthetic/longflat/*/*/*/bars.parquet
+# Dev practice paths: only the summaries and the tuning table are kept.
+paper/results/synthetic_dev/**/bars.parquet
+paper/results/synthetic_dev/*/frame.parquet
+paper/results/synthetic_dev/*/labels.npz
+paper/results/synthetic_dev/*/baseline_returns.parquet
