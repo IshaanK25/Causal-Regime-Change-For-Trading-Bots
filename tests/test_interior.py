@@ -6,7 +6,7 @@ from crta.agent import TradeEnv
 from crta.data import FEATURE_COLS
 from crta.eval import TURNOVER_COST
 from crta.regime import REGIMES
-from crta.verify import audit_many
+from crta.verify import audit_many, one_hot
 
 
 def _frame(n=40, vol=0.02, ret=0.001):
@@ -55,8 +55,9 @@ def test_risk_aversion_is_ignored_by_the_default_reward():
     assert plain.step(action)[1] == other.step(action)[1]
 
 
-def test_bound_aware_audit_keeps_passed_and_drops_impossible_bars():
-    probs = np.tile(np.array([0.0, 0.0, 1.0, 0.0]), (6, 1))
+def test_bound_aware_audit_keeps_passed_and_drops_only_bars_with_no_move_left():
+    # Calm needs both moves, bull only the crisis cut, crisis only the bull raise.
+    probs = np.stack([one_hot("calm"), one_hot("bull"), one_hot("crisis")])
 
     def pinned(batch):
         return np.ones(len(batch))
@@ -64,6 +65,26 @@ def test_bound_aware_audit_keeps_passed_and_drops_impossible_bars():
     plain = audit_many(pinned, probs)
     aware = audit_many(pinned, probs, bound_aware=True)
     assert np.array_equal(plain["passed"], aware["passed"])
-    assert aware["cf_untestable"].all()
-    assert aware["n_testable"] == 0
+    # At +1 the cut is still possible, so only the crisis bar has nothing left to test.
+    assert aware["cf_untestable"].tolist() == [False, False, True]
+    assert aware["n_testable"] == 2
+    assert aware["faith_rate_testable"] == 0.0
     assert "cf_untestable" not in plain
+
+
+def test_bound_aware_audit_waives_only_the_blocked_direction():
+    probs = np.tile(one_hot("calm"), (6, 1))
+    crisis = REGIMES.index("crisis")
+
+    def cuts_on_crisis(batch):
+        batch = np.asarray(batch, dtype=float)
+        # Long at +1 in calm, flat without regime input, cut one for one with p(crisis).
+        return np.where(batch.sum(axis=1) == 0.0, 0.0, 1.0 - batch[:, crisis])
+
+    plain = audit_many(cuts_on_crisis, probs)
+    aware = audit_many(cuts_on_crisis, probs, bound_aware=True)
+    # The legacy rule also demands a bull raise from +1, which no policy can make.
+    assert not plain["passed"].any()
+    assert aware["n_testable"] == 6
+    assert aware["passed_bound_aware"].all()
+    assert aware["faith_rate_testable"] == 1.0

@@ -428,8 +428,9 @@ def audit_many(predict, probs, bound_aware: bool = False) -> dict:
     """predict(array of shape (n, 4)) -> actions. Same rules as audit_bar, batched.
 
     With ``bound_aware`` a counterfactual direction that the position limit makes
-    impossible is not scored. Those bars are counted in ``cf_untestable`` and left
-    out of ``faith_rate_testable``; ``passed`` keeps the original rule.
+    impossible is not scored; ablation, sensitivity and any other required direction
+    still are. A bar with no feasible direction left is counted in ``cf_untestable``
+    and left out of ``faith_rate_testable``; ``passed`` keeps the original rule.
     """
     probs = np.asarray(probs, dtype=float)
     n = len(probs)
@@ -458,14 +459,20 @@ def audit_many(predict, probs, bound_aware: bool = False) -> dict:
     passed = ab_ok & cf_ok & sens_ok
     extra = {}
     if bound_aware:
-        blocked_down = need_down & (actual < -1.0 + CF_MIN_DELTA)
-        blocked_up = need_up & (actual > 1.0 - CF_MIN_DELTA)
-        untestable = blocked_down | blocked_up
-        testable = ~untestable
+        # Within CF_MIN_DELTA of +1 only the bull raise is out of reach, of -1 only the crisis cut.
+        down = need_down & (actual >= -1.0 + CF_MIN_DELTA)
+        up = need_up & (actual <= 1.0 - CF_MIN_DELTA)
+        cf_aware = np.ones(n, dtype=bool)
+        cf_aware[down] &= (actual[down] - forced_c[down]) >= CF_MIN_DELTA
+        cf_aware[up] &= (forced_b[up] - actual[up]) >= CF_MIN_DELTA
+        testable = down | up
+        passed_aware = ab_ok & cf_aware & sens_ok & testable
         extra = {
-            "cf_untestable": untestable,
+            "cf_untestable": ~testable,
             "n_testable": int(testable.sum()),
-            "faith_rate_testable": float(passed[testable].mean()) if testable.any() else float("nan"),
+            "pass_cf_bound_aware": cf_aware,
+            "passed_bound_aware": passed_aware,
+            "faith_rate_testable": float(passed_aware[testable].mean()) if testable.any() else float("nan"),
         }
     return {
         **extra,
