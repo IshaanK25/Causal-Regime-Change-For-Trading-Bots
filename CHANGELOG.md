@@ -103,8 +103,8 @@ No mode passed. `gaussian_clip` and `tanh_env` missed the extreme-share bar on e
 ## Mean-variance reward and limit-aware audit
 
 - `reward_mode: mean_variance` with `risk_aversion` (default reward stays `raw`, `risk_aversion` defaults to 0). The reward is `a*r - c*|a - a_prev| - risk_aversion * a^2 * vol_20^2`, scaled by `reward_scale`. `vol_20` is the volatility already known at the decision bar. A reward linear in the position is maximised at a rail, so this mode gives an interior optimum `a* = E[r] / (2 * risk_aversion * vol^2)` instead of forcing variety.
-- `audit_many(..., bound_aware=True)` reports bars where the position limit makes the required counterfactual move impossible (`cf_untestable`) and the all-check rate on the rest (`faith_rate_testable`). `passed` keeps the original rule, and the original rate is still the headline.
-- `paper/scripts/bound_aware_audit.py` re-scores the published four-hour run from its saved pass flags: 7,040 of 11,430 bars are untestable, and the all-check rate on the 4,390 testable bars is 0.25% (11 bars overall).
+- `audit_many(..., bound_aware=True)` waives a counterfactual direction only when the position limit puts it out of reach; ablation, sensitivity and any other required direction still count. A bar is untestable (`cf_untestable`) only when no direction is left, and `faith_rate_testable` is the all-check rate on the rest. `passed` keeps the original rule, and the original rate is still the headline.
+- `paper/scripts/bound_aware_audit.py` replays the published four-hour fold models, checks that the replay reproduces the run's pass flags, and re-scores it: 244 of 11,430 bars are untestable, and 1,366 of the 11,186 testable bars pass all three checks (12.2%; the counterfactual alone 24.6%). The first version dropped a whole bar when either direction was blocked, which left 4,390 testable bars and 0.25%.
 
 ## Causal regime inputs (breaks the tracker default above)
 
