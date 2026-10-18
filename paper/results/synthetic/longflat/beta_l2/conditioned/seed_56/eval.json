@@ -1,0 +1,89 @@
+{
+  "study": "synthetic",
+  "head": "beta",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 56,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear"
+      ],
+      "v3": {
+        "ablation": 0.0,
+        "counterfactual": 0.0,
+        "sensitivity": 0.49177458872943647,
+        "all": 0.0,
+        "untestable_share": 0.07665383269163459,
+        "median_ablation_delta": 0.011089801788330078,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.23801190059502975,
+        "counterfactual": 0.18375918795939797,
+        "sensitivity": 0.368218410920546,
+        "all": 0.06545327266363318,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.030612993985414505,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.13965698284914246,
+        "counterfactual": 0.1935596779838992,
+        "sensitivity": 0.4284214210710536,
+        "all": 0.10815540777038853,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.009787440299987793,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.03812521860790486,
+        "counterfactual": 0.10143406785589366,
+        "sensitivity": 0.25568380552640785,
+        "all": 0.03777544596012592,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.001801908016204834,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 273.0819330215454
+}

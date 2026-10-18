@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "tanh01",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 42,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.415820791039552,
+        "counterfactual": 0.0,
+        "sensitivity": 0.0,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.05393087863922119,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.38046902345117256,
+        "counterfactual": 0.3902695134756738,
+        "sensitivity": 0.6314315715785789,
+        "all": 0.3570178508925446,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.03165996074676514,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.3153657682884144,
+        "counterfactual": 0.4039201960098005,
+        "sensitivity": 0.5859292964648233,
+        "all": 0.2670633531676584,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.020424485206604004,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.13955928646379853,
+        "counterfactual": 0.204966771598461,
+        "sensitivity": 0.35991605456453307,
+        "all": 0.13081497026932493,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0013649463653564453,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 121.00292325019836
+}

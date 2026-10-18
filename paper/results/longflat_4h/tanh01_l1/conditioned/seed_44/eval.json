@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "tanh01",
+  "risk_aversion": 1.0,
+  "twin": "conditioned",
+  "seed": 44,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.12110605530276514,
+        "counterfactual": 0.0,
+        "sensitivity": 0.0,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.038678884506225586,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.2233111655582779,
+        "counterfactual": 0.22926146307315365,
+        "sensitivity": 0.7864893244662233,
+        "all": 0.16345817290864542,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.029069960117340088,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.19810990549527477,
+        "counterfactual": 0.31571578578928944,
+        "sensitivity": 0.5015750787539377,
+        "all": 0.18655932796639832,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.007154554128646851,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.049667715984610006,
+        "counterfactual": 0.027981811822315496,
+        "sensitivity": 0.16684155299055614,
+        "all": 0.013990905911157748,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0029076337814331055,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 178.90174865722656
+}

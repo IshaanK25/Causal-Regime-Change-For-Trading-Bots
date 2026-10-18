@@ -1,0 +1,94 @@
+{
+  "study": "synthetic_dev103",
+  "recipe": "study",
+  "settings": {
+    "agent": "ppo",
+    "passes": 10,
+    "gamma": 0.99
+  },
+  "head": "beta",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 43,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull"
+      ],
+      "v3": {
+        "ablation": 0.0,
+        "counterfactual": 0.0,
+        "sensitivity": 0.35631781589079453,
+        "all": 0.0,
+        "untestable_share": 0.32306615330766536,
+        "median_ablation_delta": 0.002823173999786377,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "calm",
+        "bull",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.004900245012250612,
+        "counterfactual": 0.008050402520126006,
+        "sensitivity": 0.3395169758487924,
+        "all": 0.0007000350017500875,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.014786005020141602,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.011900595029751488,
+        "counterfactual": 0.06755337766888345,
+        "sensitivity": 0.7955897794889745,
+        "all": 0.009100455022751138,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.015035748481750488,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.6068555438964673,
+        "counterfactual": 0.5071703392794683,
+        "sensitivity": 0.6530255334032878,
+        "all": 0.4963273871983211,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.14505833387374878,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 244.42463660240173
+}

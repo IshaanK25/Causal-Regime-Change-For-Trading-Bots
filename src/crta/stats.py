@@ -69,6 +69,99 @@ def deflated_sharpe(returns, trial_sharpes, n_trials: int | None = None) -> dict
     }
 
 
+def paired_seed_test(a, b, n_boot: int = 10000, seed: int = 42, confidence: float = 0.95) -> dict:
+    """Compare two systems seed by seed: ``a[i]`` and ``b[i]`` come from the same seed.
+
+    Gives the mean and median of a - b, a percentile bootstrap interval for the mean that
+    resamples seed pairs, the number of seeds on which a is higher, and the two-sided
+    Wilcoxon signed-rank p-value (None when every difference is zero). Pairs with a
+    missing value on either side are dropped.
+    """
+    if len(a) != len(b):
+        raise ValueError(f"paired values need equal lengths, got {len(a)} and {len(b)}")
+
+    def ok(v) -> bool:
+        return v is not None and np.isfinite(v)
+
+    pairs = [(float(x), float(y)) for x, y in zip(a, b) if ok(x) and ok(y)]
+    diff = np.asarray([x - y for x, y in pairs], dtype=float)
+    n = len(diff)
+    if n == 0:
+        return {"n": 0, "mean_diff": None, "median_diff": None, "ci_low": None, "ci_high": None,
+                "wins": 0, "losses": 0, "wilcoxon_p": None, "confidence": confidence, "n_boot": n_boot}
+    rng = np.random.default_rng(seed)
+    means = diff[rng.integers(0, n, size=(int(n_boot), n))].mean(axis=1)
+    tail = (1.0 - confidence) / 2.0 * 100.0
+    low, high = np.percentile(means, [tail, 100.0 - tail])
+    wilcoxon_p = None
+    if np.any(diff != 0.0):
+        from scipy.stats import wilcoxon
+
+        wilcoxon_p = float(wilcoxon(diff, alternative="two-sided").pvalue)
+    return {
+        "n": n,
+        "mean_diff": float(diff.mean()),
+        "median_diff": float(np.median(diff)),
+        "ci_low": float(low),
+        "ci_high": float(high),
+        "wins": int((diff > 0).sum()),
+        "losses": int((diff < 0).sum()),
+        "wilcoxon_p": wilcoxon_p,
+        "confidence": confidence,
+        "n_boot": int(n_boot),
+    }
+
+
+def _annual_sharpe_rows(returns: np.ndarray, periods: int) -> np.ndarray:
+    sd = returns.std(axis=1, ddof=1)
+    safe = np.where(sd > 1e-12, sd, 1.0)
+    return np.where(sd > 1e-12, returns.mean(axis=1) / safe, 0.0) * np.sqrt(periods)
+
+
+def seed_sharpe_difference(
+    returns_a,
+    returns_b,
+    periods: int,
+    n_boot: int = 2000,
+    block: int | None = None,
+    seed: int = 42,
+    confidence: float = 0.95,
+) -> dict:
+    """Mean over seeds of the annualised Sharpe ratio of a minus that of b.
+
+    ``returns_a`` and ``returns_b`` are (seeds, bars) arrays on the same bars, row i of
+    each from seed i. Each bootstrap draw resamples seed pairs with replacement and the
+    bars in circular blocks (the same bars for both systems), so the interval carries both
+    the seed-to-seed spread and the time-series noise. The block defaults to ceil(sqrt(bars)).
+    """
+    a = np.asarray(returns_a, dtype=float)
+    b = np.asarray(returns_b, dtype=float)
+    if a.ndim != 2 or a.shape != b.shape:
+        raise ValueError(f"returns need equal (seeds, bars) shapes, got {a.shape} and {b.shape}")
+    n_seeds, n_bars = a.shape
+    block = int(np.ceil(np.sqrt(n_bars))) if block is None else int(block)
+    point = float(np.mean(_annual_sharpe_rows(a, periods) - _annual_sharpe_rows(b, periods)))
+    rng = np.random.default_rng(seed)
+    draws = np.empty(int(n_boot))
+    for k in range(int(n_boot)):
+        rows = rng.integers(0, n_seeds, size=n_seeds)
+        bars = circular_block_indices(n_bars, block, 1, rng)[0]
+        draws[k] = np.mean(_annual_sharpe_rows(a[rows][:, bars], periods) - _annual_sharpe_rows(b[rows][:, bars], periods))
+    tail = (1.0 - confidence) / 2.0 * 100.0
+    low, high = np.percentile(draws, [tail, 100.0 - tail])
+    return {
+        "point": point,
+        "low": float(low),
+        "high": float(high),
+        "share_at_or_below_zero": float(np.mean(draws <= 0.0)),
+        "n_seeds": int(n_seeds),
+        "n_bars": int(n_bars),
+        "block": block,
+        "n_boot": int(n_boot),
+        "confidence": confidence,
+    }
+
+
 def seed_summary(values) -> dict:
     """Median and interquartile range across seeds, with mean and standard deviation beside them."""
     clean = np.asarray([v for v in values if v is not None and np.isfinite(v)], dtype=float)

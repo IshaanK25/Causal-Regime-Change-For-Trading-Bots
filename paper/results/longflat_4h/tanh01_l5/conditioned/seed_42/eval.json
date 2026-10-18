@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "tanh01",
+  "risk_aversion": 5.0,
+  "twin": "conditioned",
+  "seed": 42,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.5047252362618131,
+        "counterfactual": 0.0,
+        "sensitivity": 0.0,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.07651066780090332,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.4417220861043052,
+        "counterfactual": 0.46132306615330765,
+        "sensitivity": 0.6825341267063353,
+        "all": 0.4189709485474274,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.04801464080810547,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.30976548827441375,
+        "counterfactual": 0.33566678333916694,
+        "sensitivity": 0.45502275113755686,
+        "all": 0.22926146307315365,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.016734272241592407,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.1993704092339979,
+        "counterfactual": 0.24379153550192376,
+        "sensitivity": 0.3669115075201119,
+        "all": 0.18537950332284014,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.006048083305358887,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 120.56679940223694
+}

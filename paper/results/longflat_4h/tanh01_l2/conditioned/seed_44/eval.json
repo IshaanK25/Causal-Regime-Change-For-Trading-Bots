@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "tanh01",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 44,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.1792089604480224,
+        "counterfactual": 0.0,
+        "sensitivity": 0.0,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.04152342677116394,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.2495624781239062,
+        "counterfactual": 0.2551627581379069,
+        "sensitivity": 0.8298914945747288,
+        "all": 0.19005950297514876,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.03353443741798401,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.21771088554427723,
+        "counterfactual": 0.3489674483724186,
+        "sensitivity": 0.551627581379069,
+        "all": 0.20686034301715087,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0092029869556427,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.09758656873032528,
+        "counterfactual": 0.08569429870584121,
+        "sensitivity": 0.4074851346624694,
+        "all": 0.059111577474641484,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.007658600807189941,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 121.5265634059906
+}

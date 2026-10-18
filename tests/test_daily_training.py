@@ -6,7 +6,8 @@ import pytest
 import torch as th
 from stable_baselines3 import PPO
 
-from crta.daily import DAILY_FEATURES, Scaler, audit_predictor, daily_frame, run_positions, train_daily
+from crta.daily import DAILY_FEATURES, Scaler, audit_predictor, daily_frame, run_positions, train_daily, walk_forward_cell
+from crta.eval import strategy_returns
 
 
 def _daily(days=200, seed=1):
@@ -57,3 +58,48 @@ def test_a_saved_monotone_twin_reloads_with_its_rank(tmp_path):
     assert loaded.policy.monotone and loaded.policy.regime_rank == [1, 3, 0, 2]
     obs = th.randn(16, len(DAILY_FEATURES) + 1 + 4)
     assert th.allclose(loaded.policy.position(obs), model.policy.position(obs), atol=1e-6)
+
+
+@pytest.mark.parametrize("twin", ["blind", "conditioned", "monotone"])
+def test_walk_forward_cell_trades_each_fold_and_audits_only_regime_twins(twin):
+    daily = _daily()
+    bounds = [(80, 140), (140, len(daily))]
+    bars, folds = walk_forward_cell(daily, bounds, twin, "beta", 2.0, seed=0, passes=1, min_timesteps=256)
+    assert len(bars) == len(daily) - 80
+    assert [f["fold"] for f in folds] == [0, 1]
+    assert bars["position"].between(0.0, 1.0).all()
+    assert np.allclose(bars["ret"], strategy_returns(bars["position"].to_numpy(), bars["next_ret"].to_numpy()))
+    for fold, (start, end) in zip(folds, bounds):
+        assert fold["n_train"] == start and fold["n_test"] == end - start
+        assert ("v3" in fold) == (twin != "blind")
+        if twin != "blind":
+            assert fold["v3"]["n"] == end - start
+
+
+def test_walk_forward_cell_rejects_an_unknown_twin():
+    with pytest.raises(ValueError):
+        walk_forward_cell(_daily(), [(80, 140)], "oracle", "beta", 2.0, seed=0)
+
+
+def test_train_daily_keeps_the_study_discount_unless_told_otherwise():
+    daily = _daily()
+    scaler = Scaler.fit(daily[list(DAILY_FEATURES)].to_numpy())
+    default = train_daily(daily, True, "beta", 2.0, seed=0, timesteps=256, scaler=scaler)
+    myopic = train_daily(daily, True, "beta", 2.0, seed=0, timesteps=256, scaler=scaler, gamma=0.0)
+    assert default.gamma == 0.99
+    assert myopic.gamma == 0.0
+
+
+def test_walk_forward_cell_passes_ppo_settings_to_the_trainer(monkeypatch):
+    import crta.daily as daily_mod
+
+    seen = []
+    real = daily_mod.train_daily
+
+    def spy(*args, **kwargs):
+        seen.append(kwargs.get("gamma"))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(daily_mod, "train_daily", spy)
+    walk_forward_cell(_daily(), [(80, 140)], "conditioned", "beta", 2.0, seed=0, passes=1, min_timesteps=256, ppo_kwargs={"gamma": 0.5})
+    assert seen == [0.5]

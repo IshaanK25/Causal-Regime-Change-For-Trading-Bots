@@ -18,10 +18,11 @@ import pandas as pd
 from gymnasium import spaces
 
 from crta.data import FEATURE_COLS, features
-from crta.eval import TURNOVER_COST
-from crta.policies import HEADS
+from crta.eval import TURNOVER_COST, strategy_returns
+from crta.policies import HEADS, regime_rank_vector
 from crta.predictability import momentum_features
 from crta.regime import REGIMES
+from crta.verify import audit_many_v3, empirical_banks, regime_order, verifier_report
 
 DECISION_HOUR = 20
 DAYS_PER_WEEK = 7
@@ -29,6 +30,12 @@ MOMENTUM_WEEKS = (2, 4, 8)
 DAILY_FEATURES = (*FEATURE_COLS, *(f"mom_{w}w" for w in MOMENTUM_WEEKS))
 PERIODS_DAILY = 365
 OHLCV = ["timestamp", "open", "high", "low", "close", "volume"]
+TWINS = ("blind", "conditioned", "monotone")
+# The 4h verifier thresholds (0.15, 0.10, 0.05) are 7.5%, 5% and 2.5% of the [-1, 1] range.
+# A long/flat position spans [0, 1], so the same shares are half as large.
+LONG_FLAT_DELTAS = {"delta_ab": 0.075, "delta_cf": 0.05, "delta_sens": 0.025}
+MIN_TIMESTEPS = 8192
+PASSES = 10
 
 
 def daily_frame(frame4h: pd.DataFrame, probs4h) -> pd.DataFrame:
@@ -164,8 +171,14 @@ def train_daily(
     ent_coef: float = 0.0,
     device: str = "cpu",
     threads: int = 1,
+    gamma: float = 0.99,
 ):
-    """PPO with the study's 4h settings (lr 3e-4, gamma 0.99, GAE 0.95, 256-step rollouts, batch 64)."""
+    """PPO with the study's 4h settings (lr 3e-4, GAE 0.95, 256-step rollouts, batch 64).
+
+    ``gamma`` defaults to the study's 0.99. One bar's reward depends on later decisions
+    only through the turnover cost, so a small gamma keeps later market noise out of
+    each decision's advantage.
+    """
     import torch
     from stable_baselines3 import PPO
 
@@ -183,7 +196,7 @@ def train_daily(
         n_steps=n_steps,
         batch_size=min(64, n_steps),
         learning_rate=3e-4,
-        gamma=0.99,
+        gamma=float(gamma),
         gae_lambda=0.95,
         ent_coef=ent_coef,
         policy_kwargs={
@@ -208,6 +221,70 @@ def run_positions(model, frame: pd.DataFrame, include_regime: bool, head: str, s
         out.append(env.position)
         if done:
             return np.asarray(out, dtype=float)
+
+
+def walk_forward_cell(
+    frame: pd.DataFrame,
+    bounds: list[tuple[int, int]],
+    twin: str,
+    head: str,
+    risk_aversion: float,
+    seed: int,
+    deltas: dict | None = None,
+    passes: int = PASSES,
+    min_timesteps: int = MIN_TIMESTEPS,
+    ppo_kwargs: dict | None = None,
+) -> tuple[pd.DataFrame, list[dict]]:
+    """Train one twin per fold on the rows before the fold, trade the fold, audit it.
+
+    ``frame`` needs DAILY_FEATURES, next_ret, timestamp and the regime block; ``bounds``
+    are (first test row, end) per fold. Positions carry over between folds. The
+    conditioned and monotone twins are audited by verifier v3 with that fold's training
+    order and mean baseline. Returns the out-of-fold bars and the per-fold records.
+    """
+    if twin not in TWINS:
+        raise ValueError(f"unknown twin {twin}, expected one of {TWINS}")
+    deltas = LONG_FLAT_DELTAS if deltas is None else deltas
+    include = twin != "blind"
+    carry = 0.0
+    pieces, folds = [], []
+    for fold, (start, end) in enumerate(bounds):
+        train, test = frame.iloc[:start], frame.iloc[start:end].reset_index(drop=True)
+        scaler = Scaler.fit(train[list(DAILY_FEATURES)].to_numpy(dtype=float))
+        train_probs = train[list(REGIMES)].to_numpy(dtype=float)
+        order = regime_order(train_probs, train["next_ret"].to_numpy(dtype=float))
+        model = train_daily(
+            train.reset_index(drop=True),
+            include,
+            head,
+            risk_aversion,
+            seed=seed,
+            timesteps=max(int(min_timesteps), int(passes) * len(train)),
+            scaler=scaler,
+            monotone=twin == "monotone",
+            regime_rank=regime_rank_vector(order) if twin == "monotone" else None,
+            **(ppo_kwargs or {}),
+        )
+        pos = run_positions(model, test, include, head, scaler, start=carry)
+        before = np.concatenate([[carry], pos[:-1]])
+        carry = float(pos[-1])
+        block = {"fold": fold, "n_train": int(len(train)), "n_test": int(len(test)), "order": order["ranked"]}
+        if include:
+            predict = audit_predictor(model, test, before, scaler)
+            result = audit_many_v3(
+                predict,
+                test[list(REGIMES)].to_numpy(dtype=float),
+                empirical_banks(train_probs),
+                order,
+                train_probs.mean(axis=0),
+                **deltas,
+            )
+            block["v3"] = verifier_report(result)
+        folds.append(block)
+        pieces.append(pd.DataFrame({"timestamp": test["timestamp"], "fold": fold, "position": pos, "next_ret": test["next_ret"]}))
+    bars = pd.concat(pieces, ignore_index=True)
+    bars["ret"] = strategy_returns(bars["position"].to_numpy(), bars["next_ret"].to_numpy())
+    return bars, folds
 
 
 def audit_predictor(model, frame: pd.DataFrame, before: np.ndarray, scaler: Scaler):

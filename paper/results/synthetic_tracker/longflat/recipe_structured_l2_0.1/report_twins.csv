@@ -1,0 +1,3 @@
+twin,sharpe_median,total_return_median,max_drawdown_median,position_std_median,extreme_share_median,ablation_v3_median,faithful_v3_median,dsr_median,sharpe_iqr,total_return_iqr,max_drawdown_iqr,position_std_iqr,extreme_share_iqr,ablation_v3_iqr,faithful_v3_iqr,dsr_iqr
+blind,0.721767139359574,1.7860801192934472,-0.4834243765984967,0.30149908106044043,0.3651793525809274,,,0.7548847629784059,0.0,0.0,0.0,0.0,0.0,,,0.0
+conditioned,0.3003828980220931,0.3718270944463944,-0.3402322582600764,0.37791770639483047,0.5094488188976378,0.2188976377952756,0.04488188976377953,0.39286720259787183,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0

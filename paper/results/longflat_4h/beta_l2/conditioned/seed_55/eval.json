@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "beta",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 55,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.015050752537626881,
+        "counterfactual": 0.0,
+        "sensitivity": 0.0,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.026754260063171387,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.04725236261813091,
+        "counterfactual": 0.13860693034651733,
+        "sensitivity": 0.5897794889744488,
+        "all": 0.03605180259012951,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.009223788976669312,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.18095904795239762,
+        "counterfactual": 0.001400070003500175,
+        "sensitivity": 0.3178158907945397,
+        "all": 0.00035001750087504374,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.00432969443500042,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.25323539699195524,
+        "counterfactual": 0.42707240293809023,
+        "sensitivity": 0.8282616299405386,
+        "all": 0.21231199720181881,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.04992559552192688,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 285.44893407821655
+}

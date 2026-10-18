@@ -1,0 +1,89 @@
+{
+  "study": "synthetic",
+  "head": "beta",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 48,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear"
+      ],
+      "v3": {
+        "ablation": 0.0,
+        "counterfactual": 0.0,
+        "sensitivity": 0.38361918095904796,
+        "all": 0.0,
+        "untestable_share": 0.07665383269163459,
+        "median_ablation_delta": 0.005456745624542236,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.1071053552677634,
+        "counterfactual": 0.03500175008750438,
+        "sensitivity": 0.05390269513475674,
+        "all": 0.01855092754637732,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.005828499794006348,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.13160658032901645,
+        "counterfactual": 0.005950297514875744,
+        "sensitivity": 0.05915295764788239,
+        "all": 0.0038501925096254812,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.00946950912475586,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "calm",
+        "bull",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.16369359916054566,
+        "counterfactual": 0.02938090241343127,
+        "sensitivity": 0.05211612451906261,
+        "all": 0.02553340328786289,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0020987391471862793,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 277.6830439567566
+}

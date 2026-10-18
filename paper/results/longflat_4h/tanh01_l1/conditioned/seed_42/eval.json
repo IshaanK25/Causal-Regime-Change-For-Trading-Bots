@@ -1,0 +1,90 @@
+{
+  "study": "longflat_4h",
+  "head": "tanh01",
+  "risk_aversion": 1.0,
+  "twin": "conditioned",
+  "seed": 42,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "crisis",
+        "bear",
+        "bull",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.3608680434021701,
+        "counterfactual": 0.0,
+        "sensitivity": 0.0,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.04718250036239624,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bear",
+        "bull",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.36751837591879594,
+        "counterfactual": 0.38676933846692335,
+        "sensitivity": 0.6202310115505776,
+        "all": 0.3510675533776689,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.029276013374328613,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "bear",
+        "crisis",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.3045152257612881,
+        "counterfactual": 0.42667133356667836,
+        "sensitivity": 0.6373818690934546,
+        "all": 0.2824641232061603,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0201779305934906,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "crisis",
+        "bear",
+        "calm"
+      ],
+      "v3": {
+        "ablation": 0.13256383350821965,
+        "counterfactual": 0.20216859041622945,
+        "sensitivity": 0.3340328786288912,
+        "all": 0.1297656523259881,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0010816752910614014,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 180.41393446922302
+}

@@ -43,21 +43,10 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from crta.baselines import baseline_positions  # noqa: E402
-from crta.daily import (  # noqa: E402
-    DAILY_FEATURES,
-    PERIODS_DAILY,
-    Scaler,
-    audit_predictor,
-    daily_bounds,
-    daily_frame,
-    run_positions,
-    train_daily,
-)
+from crta.daily import LONG_FLAT_DELTAS, PERIODS_DAILY, TWINS, daily_bounds, daily_frame, walk_forward_cell  # noqa: E402
 from crta.eval import max_drawdown, strategy_returns, walk_forward_bounds  # noqa: E402
-from crta.policies import regime_rank_vector  # noqa: E402
 from crta.regime import REGIMES  # noqa: E402
 from crta.stats import deflated_sharpe, per_period_sharpe, seed_summary  # noqa: E402
-from crta.verify import audit_many_v3, empirical_banks, regime_order, verifier_report  # noqa: E402
 from rerun_4h import _jsonable  # noqa: E402
 
 OUT = ROOT / "paper" / "results" / "daily"
@@ -68,18 +57,12 @@ LABEL_SOURCES = {
 }
 HEADS = ("clip01", "tanh01", "beta")
 LAMBDAS = (1.0, 2.0, 5.0)
-TWINS = ("blind", "conditioned", "monotone")
 SEEDS = (42, 43, 44, 45, 46)
 SELECT_FOLDS = (0, 1)
 EVAL_FOLDS = (2, 3)
 MIN_TRAIN_4H = 1080
 EXTREME = 0.05
 CONSERVATIVE_TRIALS = 200
-# The 4h verifier thresholds (0.15, 0.10, 0.05) are 7.5%, 5% and 2.5% of the [-1, 1] range.
-# A long/flat position spans [0, 1], so the same shares are half as large.
-DELTA_AB = 0.075
-DELTA_CF = 0.05
-DELTA_SENS = 0.025
 
 
 def _sharpe(ret) -> float | None:
@@ -120,46 +103,7 @@ def run_job(spec: tuple[str, str, float, str, int]) -> str:
         return f"skip {spec}"
     t0 = time.time()
     daily, bounds = build(labeller)
-    include = twin != "blind"
-    carry = 0.0
-    pieces, folds = [], []
-    for fold, (start, end) in enumerate(bounds):
-        train, test = daily.iloc[:start], daily.iloc[start:end].reset_index(drop=True)
-        scaler = Scaler.fit(train[list(DAILY_FEATURES)].to_numpy(dtype=float))
-        train_probs = train[list(REGIMES)].to_numpy(dtype=float)
-        order = regime_order(train_probs, train["next_ret"].to_numpy(dtype=float))
-        model = train_daily(
-            train.reset_index(drop=True),
-            include,
-            head,
-            lam,
-            seed=seed,
-            timesteps=max(8192, 10 * len(train)),
-            scaler=scaler,
-            monotone=twin == "monotone",
-            regime_rank=regime_rank_vector(order) if twin == "monotone" else None,
-        )
-        pos = run_positions(model, test, include, head, scaler, start=carry)
-        before = np.concatenate([[carry], pos[:-1]])
-        carry = float(pos[-1])
-        block = {"fold": fold, "n_train": int(len(train)), "n_test": int(len(test)), "order": order["ranked"]}
-        if include:
-            predict = audit_predictor(model, test, before, scaler)
-            result = audit_many_v3(
-                predict,
-                test[list(REGIMES)].to_numpy(dtype=float),
-                empirical_banks(train_probs),
-                order,
-                train_probs.mean(axis=0),
-                delta_ab=DELTA_AB,
-                delta_cf=DELTA_CF,
-                delta_sens=DELTA_SENS,
-            )
-            block["v3"] = verifier_report(result)
-        folds.append(block)
-        pieces.append(pd.DataFrame({"timestamp": test["timestamp"], "fold": fold, "position": pos, "next_ret": test["next_ret"]}))
-    bars = pd.concat(pieces, ignore_index=True)
-    bars["ret"] = strategy_returns(bars["position"].to_numpy(), bars["next_ret"].to_numpy())
+    bars, folds = walk_forward_cell(daily, bounds, twin, head, lam, seed, LONG_FLAT_DELTAS)
     out.mkdir(parents=True, exist_ok=True)
     bars.to_parquet(out / "bars.parquet", index=False)
     payload = {"labeller": labeller, "head": head, "risk_aversion": lam, "twin": twin, "seed": seed, "folds": folds, "seconds": time.time() - t0}

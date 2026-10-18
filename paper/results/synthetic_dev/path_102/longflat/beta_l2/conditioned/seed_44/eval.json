@@ -1,0 +1,95 @@
+{
+  "study": "synthetic_dev102",
+  "recipe": "study",
+  "settings": {
+    "agent": "ppo",
+    "passes": 10,
+    "gamma": 0.99
+  },
+  "head": "beta",
+  "risk_aversion": 2.0,
+  "twin": "conditioned",
+  "seed": 44,
+  "folds": [
+    {
+      "fold": 0,
+      "n_train": 744,
+      "n_test": 2857,
+      "order": [
+        "calm",
+        "bear",
+        "bull"
+      ],
+      "v3": {
+        "ablation": 0.002450122506125306,
+        "counterfactual": 0.0,
+        "sensitivity": 0.17150857542877143,
+        "all": 0.0,
+        "untestable_share": 0.06755337766888345,
+        "median_ablation_delta": 0.025689154863357544,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 1,
+      "n_train": 3601,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "calm",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.06335316765838292,
+        "counterfactual": 0.009100455022751138,
+        "sensitivity": 0.05530276513825691,
+        "all": 0.0,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0032576322555541992,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 2,
+      "n_train": 6458,
+      "n_test": 2857,
+      "order": [
+        "bull",
+        "calm",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.49072453622681134,
+        "counterfactual": 0.22156107805390268,
+        "sensitivity": 0.8032901645082254,
+        "all": 0.12495624781239062,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.07267743349075317,
+        "n": 2857
+      }
+    },
+    {
+      "fold": 3,
+      "n_train": 9315,
+      "n_test": 2859,
+      "order": [
+        "bull",
+        "calm",
+        "bear",
+        "crisis"
+      ],
+      "v3": {
+        "ablation": 0.17768450507170339,
+        "counterfactual": 0.10633088492479888,
+        "sensitivity": 0.2105631339629241,
+        "all": 0.08499475341028331,
+        "untestable_share": 0.0,
+        "median_ablation_delta": 0.0009254590841010213,
+        "n": 2859
+      }
+    }
+  ],
+  "seconds": 231.7534465789795
+}
