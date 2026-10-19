@@ -41,6 +41,14 @@ def test_the_checksum_ignores_float_noise_below_a_millionth():
     assert price_checksum(noisy) == price_checksum(prices)
 
 
+def test_the_checksum_does_not_depend_on_the_timestamp_resolution():
+    prices = _prices()
+    for unit in ("s", "ms", "us"):
+        coarse = prices.copy()
+        coarse["timestamp"] = coarse["timestamp"].dt.as_unit(unit)
+        assert price_checksum(coarse) == price_checksum(prices)
+
+
 def test_check_accepts_the_recorded_prices_and_names_what_differs():
     prices = _prices()
     manifest = {"files": {"gold": describe(prices)}}

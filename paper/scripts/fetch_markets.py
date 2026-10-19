@@ -36,8 +36,8 @@ def history_path(name: str) -> Path:
 
 
 def price_checksum(frame: pd.DataFrame) -> str:
-    """SHA-256 of the timestamps and the prices rounded to a millionth."""
-    stamps = pd.to_datetime(frame["timestamp"], utc=True).astype("int64").to_numpy()
+    """SHA-256 of the timestamps (in nanoseconds, whatever their stored unit) and the prices rounded to a millionth."""
+    stamps = pd.to_datetime(frame["timestamp"], utc=True).dt.as_unit("ns").astype("int64").to_numpy()
     values = np.round(frame[OHLCV].to_numpy(dtype=float), DECIMALS)
     digest = hashlib.sha256()
     digest.update(np.ascontiguousarray(stamps).tobytes())
