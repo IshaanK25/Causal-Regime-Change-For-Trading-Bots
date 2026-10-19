@@ -8,7 +8,8 @@ import pytest
 SCRIPTS = Path(__file__).resolve().parents[1] / "paper" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
-from reproduce import command, plan  # noqa: E402
+import reproduce  # noqa: E402
+from reproduce import command, missing_prices, plan  # noqa: E402
 
 
 def test_the_tables_tier_runs_only_table_steps_and_the_full_tier_runs_every_step():
@@ -40,3 +41,18 @@ def test_command_fills_in_the_worker_count():
     step = next(s for s in plan("full", "sensitivity"))
     cmd = command(step, "python", 7)
     assert cmd[0] == "python" and cmd[1].endswith("sensitivity_study.py") and cmd[-2:] == ["--jobs", "7"]
+
+
+def test_the_tables_tier_rebuilds_the_daily_frames_from_downloaded_prices():
+    tables = [(s.script, s.args[:1]) for s in plan("tables", None)]
+    assert ("daily_market_study.py", ("prepare",)) in tables
+
+
+def test_missing_prices_are_reported_only_for_steps_that_read_them(tmp_path, monkeypatch):
+    absent = (tmp_path / "gold_1d_history.parquet", tmp_path / "spx_1d_history.parquet")
+    monkeypatch.setattr(reproduce, "MARKET_FILES", absent)
+    assert missing_prices(plan("tables", "gold")) == list(absent)
+    assert missing_prices(plan("tables", "btc")) == []
+    for path in absent:
+        path.write_bytes(b"")
+    assert missing_prices(plan("tables", "risk")) == []

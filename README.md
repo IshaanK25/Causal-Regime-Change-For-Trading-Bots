@@ -104,7 +104,13 @@ One script runs every study in dependency order:
 
 `tables` rebuilds every summary table and JSON under `paper/results` from the committed runs without retraining. With `--check` it ends by listing result files that differ from git; an empty list means the run reproduced them. `full` reruns the labelling, the PPO twins, the structured bot, the daily grid and the sensitivity checks first. It takes days of CPU time and skips jobs whose outputs exist, so it resumes after an interruption. `--only <name>` runs one study, for example `--only risk`.
 
-Gold (`GC=F`) and S&P 500 (`^GSPC`) daily candles came from Yahoo Finance through `paper/scripts/fetch_markets.py` and are committed under `paper/results/markets`, so every run reads the same prices. PPO training is deterministic on the CPU: `daily_study.py models` retrained the 45 jobs of the chosen daily cell from scratch and matched the saved positions bit for bit (`paper/results/daily/models_check.json`). Their weights are kept under each job's `models/` folder; those of the guarded tracker's cell are committed.
+Gold (`GC=F`) and S&P 500 (`^GSPC`) daily candles come from Yahoo Finance. Yahoo's terms do not allow redistributing them, so neither the prices nor the frames built from them are committed; download them once before the gold, S&P 500, risk or sensitivity steps:
+
+```bash
+uv run --no-project --with yfinance --with pyarrow python paper/scripts/fetch_markets.py
+```
+
+Each download is checked against the row counts, dates and price checksums the study used (`paper/results/markets/manifest.json`), since Yahoo can revise past prices. With matching prices `daily_market_study.py prepare` rebuilds each frame from the committed labels. PPO training is deterministic on the CPU: `daily_study.py models` retrained the 45 jobs of the chosen daily cell from scratch and matched the saved positions bit for bit (`paper/results/daily/models_check.json`). Their weights are kept under each job's `models/` folder; those of the guarded tracker's cell are committed.
 
 ## Code map
 

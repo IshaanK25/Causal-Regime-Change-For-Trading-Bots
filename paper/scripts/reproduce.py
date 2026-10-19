@@ -8,9 +8,11 @@ Two tiers:
           outputs exist, so a run resumes after an interruption; delete a study's folder under
           paper/results to rerun it from its inputs.
 
-The candles are the committed files (BTC and ETH 4h frames, paper/results/markets for gold and
-the S&P 500); nothing is downloaded. With --check the run ends by listing result files that
-now differ from the committed ones; an empty list means the run reproduced them.
+The BTC and ETH candles are committed. Gold and S&P 500 prices are not (Yahoo Finance's terms):
+download them once with fetch_markets.py, which checks them against the study's checksums.
+The gold, S&P 500, risk and sensitivity steps stop with that command when the prices are
+missing. With --check the run ends by listing result files that now differ from the
+committed ones; an empty list means the run reproduced them.
 
 Usage:
   .venv-cpu/Scripts/python paper/scripts/reproduce.py --list
@@ -32,6 +34,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = Path(__file__).resolve().parent
 STRUCTURED = "structured_l2_0.1"
 DEV_PATHS = (100, 101, 102, 103)
+MARKET_FILES = tuple(ROOT / "paper" / "results" / "markets" / f"{m}_1d_history.parquet" for m in ("gold", "spx"))
+# Steps that read the downloaded gold and S&P 500 prices or the frames built from them.
+PRICE_STEPS = ("gold", "spx", "risk", "sensitivity")
+FETCH = "uv run --no-project --with yfinance --with pyarrow python paper/scripts/fetch_markets.py"
 
 
 class Step(NamedTuple):
@@ -91,7 +97,7 @@ def _steps() -> tuple[Step, ...]:
         *(
             Step(market, tier, "daily_market_study.py", (cmd, "--market", market))
             for market in ("gold", "spx")
-            for tier, cmd in (("full", "prepare"), ("tables", "audit"), ("tables", "structured"))
+            for tier, cmd in (("tables", "prepare"), ("tables", "audit"), ("tables", "structured"))
         ),
         # Risk control on every market, then the sensitivity checks.
         Step("risk", "tables", "risk_study.py", ()),
@@ -107,6 +113,13 @@ def plan(tier: str, only: str | None) -> list[Step]:
         if not steps:
             raise ValueError(f"no {tier} step named {only}; names: {sorted({s.name for s in _steps()})}")
     return steps
+
+
+def missing_prices(steps: list[Step]) -> list[Path]:
+    """Downloaded price files that the planned steps need but that are not on disk."""
+    if not any(s.name in PRICE_STEPS for s in steps):
+        return []
+    return [p for p in MARKET_FILES if not p.exists()]
 
 
 def command(step: Step, python: str, jobs: int) -> list[str]:
@@ -139,6 +152,12 @@ def main() -> int:
             shown = command(step, "python", args.jobs)[2:]
             print(f"{i:2d}. [{step.tier:6s}] {step.name:12s} paper/scripts/{step.script} {' '.join(shown)}")
         return 0
+    missing = missing_prices(steps)
+    if missing:
+        names = ", ".join(p.name for p in missing)
+        print(f"Gold and S&P 500 prices are not in the repository (Yahoo Finance's terms); {names} missing.\n"
+              f"Download them once, then rerun:\n  {FETCH}", file=sys.stderr)
+        return 2
     t_all = time.time()
     for i, step in enumerate(steps, 1):
         cmd = command(step, sys.executable, args.jobs)

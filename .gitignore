@@ -28,3 +28,8 @@ paper/results/sensitivity/probs/
 # (daily_study.py models rebuilds them exactly).
 paper/results/daily/*/*/*/seed_*/models/
 !paper/results/daily/guard_dd/beta_l5/*/seed_*/models/
+# Gold and S&P 500 prices are not redistributed (Yahoo Finance's terms), nor the frames built
+# from them; fetch_markets.py downloads them and checks them against markets/manifest.json.
+paper/results/markets/*.parquet
+paper/results/gold_1d/frame.parquet
+paper/results/spx_1d/frame.parquet

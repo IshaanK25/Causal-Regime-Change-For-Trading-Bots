@@ -1,7 +1,10 @@
 """The study on two non-crypto markets at the daily bar: gold and the S&P 500.
 
-Daily candles from paper/results/markets (see fetch_markets.py). Nothing is tuned on these
-markets: the guarded causal tracker keeps its BTC settings counted in bars (1,080-bar burn-in,
+Daily candles downloaded by fetch_markets.py into paper/results/markets. The prices and the
+model frames built from them are not committed (Yahoo's terms) but the labels are, so
+`prepare` only rebuilds the frame once the prices pass the study's checksum.
+
+Nothing is tuned on these markets: the guarded causal tracker keeps its BTC settings counted in bars (1,080-bar burn-in,
 refit every 42 bars, 540-bar drawdown), the structured agent keeps the recipe chosen on the
 synthetic dev paths and the risk aversion chosen on BTC, and the folds are the same
 walk-forward cuts after 1,080 bars. Sharpe ratios are annualised over 252 trading days and
@@ -32,6 +35,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from causal_4h import LABELLERS, reference_check  # noqa: E402
+from fetch_markets import check, history_path, load_manifest  # noqa: E402
 from crta.baselines import baseline_positions  # noqa: E402
 from crta.data import model_frame  # noqa: E402
 from crta.dating import hindsight_phases, label_quality  # noqa: E402
@@ -65,15 +69,43 @@ def _sharpe(r: np.ndarray) -> float:
     return float(r.mean() / sd * np.sqrt(PERIODS)) if sd > 1e-12 else 0.0
 
 
+def load_history(market: str, strict: bool) -> pd.DataFrame:
+    """The downloaded candles, checked against the study's checksum.
+
+    ``strict`` stops on a mismatch, because the committed labels were computed from the
+    study's prices; without labels a mismatch only warns that results will differ.
+    """
+    path = history_path(market)
+    if not path.exists():
+        raise SystemExit(f"{path} is missing. Yahoo Finance prices are not redistributed; download them with\n"
+                         "  uv run --no-project --with yfinance --with pyarrow python paper/scripts/fetch_markets.py")
+    raw = pd.read_parquet(path)
+    ok, message = check(market, raw, load_manifest())
+    if not ok and strict:
+        raise SystemExit(f"{message}\nThe committed labels.npz was computed from the study's prices. Delete it to rerun "
+                         f"the tracker on these prices; the results will then differ from the paper.")
+    if not ok:
+        print(f"WARNING: {message}; results will differ from the paper", flush=True)
+    return raw
+
+
 def prepare(market: str) -> None:
+    """Model frame and labels. With labels committed, only the frame is rebuilt from the prices."""
     out = out_dir(market)
     out.mkdir(parents=True, exist_ok=True)
     if (out / "frame.parquet").exists() and (out / "labels.npz").exists():
         print(f"{market} already prepared", flush=True)
         return
     t0 = time.time()
-    raw = pd.read_parquet(RES / "markets" / f"{market}_1d_history.parquet")
-    frame = model_frame(raw)
+    if (out / "labels.npz").exists():
+        frame = model_frame(load_history(market, strict=True))
+        n_labels = len(np.load(out / "labels.npz")["probs"])
+        if n_labels != len(frame):
+            raise SystemExit(f"{market}: {len(frame)} model rows but {n_labels} labels; the prices do not match the study's")
+        frame.to_parquet(out / "frame.parquet", index=False)
+        print(f"rebuilt the {market} frame ({len(frame)} bars) from the downloaded prices", flush=True)
+        return
+    frame = model_frame(load_history(market, strict=False))
     spec = LABELLERS["guard_dd"]
     labels, probs = track_v2(frame[list(spec["cols"])].to_numpy(dtype=float), seed=42, **spec["kwargs"])
     phases = hindsight_phases(frame["close"].to_numpy(dtype=float))

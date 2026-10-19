@@ -1,0 +1,22 @@
+{
+  "source": "Yahoo Finance via yfinance",
+  "start": "2000-01-01",
+  "end": "2026-10-01",
+  "decimals": 6,
+  "files": {
+    "spx": {
+      "ticker": "^GSPC",
+      "rows": 6726,
+      "first": "2000-01-03",
+      "last": "2026-09-30",
+      "sha256": "1adee7ae6e7fd853a0757dfde8fdd03c02706976b9d892ac2d05f4de2ad7f942"
+    },
+    "gold": {
+      "ticker": "GC=F",
+      "rows": 6546,
+      "first": "2000-08-30",
+      "last": "2026-09-30",
+      "sha256": "71378ee830a407516582079043e2b5b90b35c2082801bf6bfe714fac94ec8400"
+    }
+  }
+}
