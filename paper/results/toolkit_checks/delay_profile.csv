@@ -1,0 +1,10 @@
+market,input,one_bar_flagged,profile_flagged,worst_step,worst_drop
+dev path 100,oracle filtered (clean),False,False,7,0.09916302302104252
+dev path 100,oracle smoothed in 42-bar windows,False,False,1,0.059701908501193834
+dev path 100,oracle led 1 bar,True,True,1,0.7998281157046312
+dev path 100,oracle led 2 bars,False,True,2,0.7998278770426592
+dev path 100,oracle led 5 bars,False,True,5,0.7998225761884854
+dev path 100,guarded causal tracker (clean),False,False,7,0.1498502569803314
+dev path 100,original smoothed tracker v1,True,True,1,0.5398509936247481
+btc,guarded causal tracker (clean),False,False,1,0.1905861789904954
+btc,published smoothed tracker v1,True,True,1,0.6684230711409652

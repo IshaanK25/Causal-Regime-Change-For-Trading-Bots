@@ -132,3 +132,32 @@ def filtered_probs(log_ret, spec: RegimeMarket = DEFAULT_MARKET) -> np.ndarray:
             belief = prior
         out[t] = belief
     return out
+
+
+def window_smoothed_probs(log_ret, spec: RegimeMarket = DEFAULT_MARKET, window: int = 42) -> np.ndarray:
+    """Forward-backward smoothing inside consecutive ``window``-bar windows: the original leak.
+
+    Bar t sees every later bar of its own window, as the published tracker's per-window
+    predict_proba did. Each window starts from the causal filtered belief, so the last bar
+    of a window equals the filtered probability and no bar sees past its window's end.
+    """
+    r = np.asarray(log_ret, dtype=float)
+    k = len(REGIMES)
+    P = transition_matrix(spec.duration)
+    mu = np.asarray(spec.mu)
+    sd = np.asarray(spec.sigma)
+    lik = np.ones((len(r), k))
+    ok = np.isfinite(r)
+    log_lik = -0.5 * ((r[ok, None] - mu) / sd) ** 2 - np.log(sd)
+    lik[ok] = np.exp(log_lik - log_lik.max(axis=1, keepdims=True))
+    filtered = filtered_probs(r, spec)
+    out = filtered.copy()
+    for start in range(0, len(r), int(window)):
+        end = min(start + int(window), len(r))
+        beta = np.ones(k)
+        for t in range(end - 2, start - 1, -1):
+            beta = P @ (lik[t + 1] * beta)
+            beta /= beta.sum()
+            post = filtered[t] * beta
+            out[t] = post / post.sum()
+    return out

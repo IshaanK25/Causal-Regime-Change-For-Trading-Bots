@@ -1,0 +1,113 @@
+{
+  "paths": [
+    100,
+    101,
+    102,
+    103
+  ],
+  "folds": [
+    2,
+    3
+  ],
+  "rows": [
+    {
+      "input": "oracle",
+      "accuracy": 0.8513560804899387,
+      "median_detection_delay": 9.0,
+      "detected_share": 0.9176190476190476,
+      "conditioned_sharpe": 1.422471324211125,
+      "blind_sharpe": 0.930834211850456,
+      "gap": 0.29685201848617604
+    },
+    {
+      "input": "oracle delayed 5",
+      "accuracy": 0.8244531933508311,
+      "median_detection_delay": 14.0,
+      "detected_share": 0.8690476190476191,
+      "conditioned_sharpe": 1.3569156477647444,
+      "blind_sharpe": 0.930834211850456,
+      "gap": 0.27216080765331413
+    },
+    {
+      "input": "oracle delayed 10",
+      "accuracy": 0.7993875765529308,
+      "median_detection_delay": 18.0,
+      "detected_share": 0.8154761904761905,
+      "conditioned_sharpe": 1.1252339081526028,
+      "blind_sharpe": 0.930834211850456,
+      "gap": 0.04047906804117263
+    },
+    {
+      "input": "oracle delayed 20",
+      "accuracy": 0.755599300087489,
+      "median_detection_delay": 26.5,
+      "detected_share": 0.7619047619047619,
+      "conditioned_sharpe": 1.1113185247131767,
+      "blind_sharpe": 0.930834211850456,
+      "gap": -0.014300781011772401
+    },
+    {
+      "input": "oracle delayed 40",
+      "accuracy": 0.6790463692038495,
+      "median_detection_delay": 45.0,
+      "detected_share": 0.6971428571428572,
+      "conditioned_sharpe": 1.230488855072438,
+      "blind_sharpe": 0.930834211850456,
+      "gap": 0.10486954934748893
+    },
+    {
+      "input": "oracle delayed 80",
+      "accuracy": 0.5656167979002624,
+      "median_detection_delay": 73.5,
+      "detected_share": 0.6143589743589744,
+      "conditioned_sharpe": 0.9320627701590513,
+      "blind_sharpe": 0.930834211850456,
+      "gap": -0.1935565355658978
+    },
+    {
+      "input": "oracle noisy 0.25",
+      "accuracy": 0.6994313210848644,
+      "median_detection_delay": 5.25,
+      "detected_share": 0.9561904761904761,
+      "conditioned_sharpe": 0.5083315266642134,
+      "blind_sharpe": 0.930834211850456,
+      "gap": -0.3298374906027004
+    },
+    {
+      "input": "oracle noisy 0.75",
+      "accuracy": 0.39890638670166234,
+      "median_detection_delay": 2.0,
+      "detected_share": 0.9693223443223443,
+      "conditioned_sharpe": 0.5460767211045036,
+      "blind_sharpe": 0.930834211850456,
+      "gap": -0.2920922961624103
+    },
+    {
+      "input": "guard_dd",
+      "accuracy": 0.4949693788276465,
+      "median_detection_delay": 9.0,
+      "detected_share": 0.7408424908424909,
+      "conditioned_sharpe": 0.729011527918143,
+      "blind_sharpe": 0.930834211850456,
+      "gap": -0.3026112818981498
+    },
+    {
+      "input": "jump_l20",
+      "accuracy": 0.4104549431321085,
+      "median_detection_delay": 12.0,
+      "detected_share": 0.5778388278388278,
+      "conditioned_sharpe": 0.9051640496685456,
+      "blind_sharpe": 0.930834211850456,
+      "gap": -0.025670162181910317
+    },
+    {
+      "input": "wk_w42",
+      "accuracy": 0.6947944006999125,
+      "median_detection_delay": 20.0,
+      "detected_share": 0.8292857142857143,
+      "conditioned_sharpe": 0.7260920208766632,
+      "blind_sharpe": 0.930834211850456,
+      "gap": -0.32310082435633725
+    }
+  ]
+}

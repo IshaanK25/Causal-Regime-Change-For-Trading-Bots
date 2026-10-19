@@ -1,0 +1,104 @@
+{
+  "rule": "The lag audit (crta.leakage.lag_audit, rule fixed before these runs: flag when a\n            one-bar delay costs the hand rule more than 0.25 annualised Sharpe with the 95%\n            block-bootstrap interval of the cost above zero) on inputs whose leakage is known.\n            On the held-out synthetic path: the oracle filter (clean), the oracle smoothed\n            inside 42-bar windows (the original bug), the oracle led by 1, 2 and 5 bars\n            (planted look-ahead), the guarded causal tracker (clean) and the original smoothed\n            tracker v1 (leaky). On BTC: the guarded causal tracker and the published smoothed\n            tracker. Out-of-fold bars only.",
+  "inputs": [
+    {
+      "market": "synthetic",
+      "input": "oracle filtered (clean)",
+      "sharpe": 1.2096223113937479,
+      "sharpe_delayed": 1.2188697004810964,
+      "drop": -0.009247389087348568,
+      "low": -0.12192161351455037,
+      "high": 0.10448419639476157,
+      "flagged": 0,
+      "threshold": 0.25
+    },
+    {
+      "market": "synthetic",
+      "input": "oracle smoothed in 42-bar windows",
+      "sharpe": 2.304246051480667,
+      "sharpe_delayed": 2.2278901013377035,
+      "drop": 0.07635595014296337,
+      "low": 0.01701510711494507,
+      "high": 0.14308336692949203,
+      "flagged": 0,
+      "threshold": 0.25
+    },
+    {
+      "market": "synthetic",
+      "input": "oracle led 1 bar",
+      "sharpe": 2.3058352169514187,
+      "sharpe_delayed": 1.2096213754715097,
+      "drop": 1.096213841479909,
+      "low": 0.8252252978811957,
+      "high": 1.4135733896660796,
+      "flagged": 1,
+      "threshold": 0.25
+    },
+    {
+      "market": "synthetic",
+      "input": "oracle led 2 bars",
+      "sharpe": 2.1881129709364195,
+      "sharpe_delayed": 2.3058347613651917,
+      "drop": -0.11772179042877218,
+      "low": -0.22026419843462147,
+      "high": -0.01746718209922982,
+      "flagged": 0,
+      "threshold": 0.25
+    },
+    {
+      "market": "synthetic",
+      "input": "oracle led 5 bars",
+      "sharpe": 2.1723353966963526,
+      "sharpe_delayed": 2.1532907250477753,
+      "drop": 0.01904467164857726,
+      "low": -0.10168466307635482,
+      "high": 0.12938926855333027,
+      "flagged": 0,
+      "threshold": 0.25
+    },
+    {
+      "market": "synthetic",
+      "input": "guarded causal tracker (clean)",
+      "sharpe": 0.6535014230096867,
+      "sharpe_delayed": 0.5753907292423829,
+      "drop": 0.07811069376730384,
+      "low": -0.0738675589805752,
+      "high": 0.2270321760509729,
+      "flagged": 0,
+      "threshold": 0.25
+    },
+    {
+      "market": "synthetic",
+      "input": "original smoothed tracker v1",
+      "sharpe": 1.0281167752092166,
+      "sharpe_delayed": 0.22210523433196142,
+      "drop": 0.8060115408772552,
+      "low": 0.5781681106999746,
+      "high": 1.0281499286949531,
+      "flagged": 1,
+      "threshold": 0.25
+    },
+    {
+      "market": "btc",
+      "input": "guarded causal tracker (clean)",
+      "sharpe": 0.16704842038114306,
+      "sharpe_delayed": -0.02353775860935234,
+      "drop": 0.1905861789904954,
+      "low": 0.03517438140561512,
+      "high": 0.3648275008036713,
+      "flagged": 0,
+      "threshold": 0.25
+    },
+    {
+      "market": "btc",
+      "input": "published smoothed tracker v1",
+      "sharpe": 1.1250422345062607,
+      "sharpe_delayed": 0.4566191633652955,
+      "drop": 0.6684230711409652,
+      "low": 0.4394882272082676,
+      "high": 0.8944180889042991,
+      "flagged": 1,
+      "threshold": 0.25
+    }
+  ]
+}

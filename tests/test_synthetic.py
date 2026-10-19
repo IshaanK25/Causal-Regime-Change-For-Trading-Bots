@@ -67,3 +67,21 @@ def test_simulated_candles_build_the_model_frame():
     frame = model_frame(ohlcv)
     assert len(frame) > 500
     assert frame["timestamp"].iloc[0] > pd.Timestamp("2021-01-01", tz="UTC")
+
+
+def test_window_smoothing_matches_the_filter_at_each_window_end_only():
+    from crta.synthetic import window_smoothed_probs
+
+    ohlcv, _states = simulate_market(600, DEFAULT_MARKET, seed=5)
+    log_ret = np.diff(np.log(ohlcv["close"].to_numpy()), prepend=np.nan)
+    filtered = filtered_probs(log_ret, DEFAULT_MARKET)
+    smoothed = window_smoothed_probs(log_ret, DEFAULT_MARKET, window=42)
+    assert smoothed.shape == filtered.shape
+    assert np.allclose(smoothed.sum(axis=1), 1.0)
+    ends = np.arange(41, 600, 42)
+    assert np.allclose(smoothed[ends], filtered[ends])
+    assert not np.allclose(smoothed, filtered)
+    # Bar t of a window uses later bars of the same window, never bars past its end.
+    changed = log_ret.copy()
+    changed[84:] = 0.0
+    assert np.allclose(window_smoothed_probs(changed, DEFAULT_MARKET, window=42)[:84], smoothed[:84])

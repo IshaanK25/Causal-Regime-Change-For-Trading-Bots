@@ -1,0 +1,79 @@
+{
+  "labeller": "guard_dd",
+  "labeller_version": "filtered-scaled-guard-1",
+  "settings": {
+    "cols": [
+      "log_ret",
+      "vol_20",
+      "trend",
+      "drawdown"
+    ],
+    "burn": 1080,
+    "semantic_guard": 1
+  },
+  "quality": {
+    "n": 11430,
+    "bull_bars": 6041,
+    "bear_bars": 5389,
+    "label_share": {
+      "bull": 0.0016622922134733157,
+      "bear": 0.3333333333333333,
+      "calm": 0.5747156605424322,
+      "crisis": 0.09028871391076115
+    },
+    "bull_labelled_bull": 0.0031451746399602716,
+    "bull_labelled_calm": 0.5389836119847707,
+    "bear_labelled_bear_or_crisis": 0.38522917053256633,
+    "bear_labelled_calm": 0.6147708294674337,
+    "bear_labelled_bull": 0.0,
+    "confusion": {
+      "bull": {
+        "bull": 19,
+        "bear": 2114,
+        "calm": 3256,
+        "crisis": 652
+      },
+      "bear": {
+        "bull": 0,
+        "bear": 1696,
+        "calm": 3313,
+        "crisis": 380
+      }
+    }
+  },
+  "statistics": {
+    "n": 11430,
+    "switches_per_year": 7.089238845144357,
+    "median_run_bars": 168.0,
+    "mean_matched_w2": 0.1638182889061923,
+    "identity_jump": 0.18247643455137824,
+    "identity_jump_per_regime": {
+      "bull": 0.16435563072612147,
+      "bear": 0.132815815321207,
+      "calm": 0.2348616540006949,
+      "crisis": 0.19787263815748962
+    },
+    "per_regime": {
+      "bull": {
+        "share": 0.0016622922134733157,
+        "mean_return": 0.0022675209567879612,
+        "volatility": 0.009997311971792856
+      },
+      "bear": {
+        "share": 0.3333333333333333,
+        "mean_return": -5.204968797942132e-05,
+        "volatility": 0.014844837622381646
+      },
+      "calm": {
+        "share": 0.5747156605424322,
+        "mean_return": 2.9792857671680715e-05,
+        "volatility": 0.011696207809366938
+      },
+      "crisis": {
+        "share": 0.09028871391076115,
+        "mean_return": 0.00017663029375228323,
+        "volatility": 0.015288017284394688
+      }
+    }
+  }
+}
