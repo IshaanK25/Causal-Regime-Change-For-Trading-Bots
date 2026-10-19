@@ -23,6 +23,12 @@ Usage:
   .venv/Scripts/python paper/scripts/daily_study.py select
   .venv/Scripts/python paper/scripts/daily_study.py alternatives --jobs 20
   .venv/Scripts/python paper/scripts/daily_study.py report
+  .venv/Scripts/python paper/scripts/daily_study.py models --jobs 20
+
+New grid jobs keep each fold's model under the cell's models/ folder. `models` retrains the
+chosen cell (all twins and seeds, with guard_dd and both alternative labellers) to keep
+those weights for runs made before that, and checks that the retrained positions equal the
+saved ones bar for bar (models_check.json).
 """
 
 from __future__ import annotations
@@ -103,7 +109,7 @@ def run_job(spec: tuple[str, str, float, str, int]) -> str:
         return f"skip {spec}"
     t0 = time.time()
     daily, bounds = build(labeller)
-    bars, folds = walk_forward_cell(daily, bounds, twin, head, lam, seed, LONG_FLAT_DELTAS)
+    bars, folds = walk_forward_cell(daily, bounds, twin, head, lam, seed, LONG_FLAT_DELTAS, model_dir=out / "models")
     out.mkdir(parents=True, exist_ok=True)
     bars.to_parquet(out / "bars.parquet", index=False)
     payload = {"labeller": labeller, "head": head, "risk_aversion": lam, "twin": twin, "seed": seed, "folds": folds, "seconds": time.time() - t0}
@@ -184,6 +190,28 @@ def _alt_labellers() -> list[str]:
     return [chosen["jump"], chosen["wkmeans"]]
 
 
+def keep_models(spec: tuple[str, str, float, str, int]) -> dict:
+    """Retrain one finished job with its models kept; the saved bars are left untouched."""
+    labeller, head, lam, twin, seed = spec
+    out = _cell_dir(labeller, head, lam, twin, seed)
+    saved = pd.read_parquet(out / "bars.parquet")
+    daily, bounds = build(labeller)
+    bars, _ = walk_forward_cell(daily, bounds, twin, head, lam, seed, LONG_FLAT_DELTAS, model_dir=out / "models")
+    diff = np.abs(bars["position"].to_numpy() - saved["position"].to_numpy())
+    return {"labeller": labeller, "head": head, "risk_aversion": lam, "twin": twin, "seed": seed,
+            "max_abs_position_diff": float(diff.max()), "identical": bool(np.array_equal(bars["position"], saved["position"]))}
+
+
+def models(jobs: int) -> None:
+    d = _decision()
+    specs = [(lab, d["head"], d["risk_aversion"], tw, s) for lab in ("guard_dd", *_alt_labellers()) for tw in TWINS for s in SEEDS]
+    with ProcessPoolExecutor(max_workers=jobs) as pool:
+        rows = list(pool.map(keep_models, specs))
+    summary = {"jobs": len(rows), "identical": sum(r["identical"] for r in rows), "rows": rows}
+    (OUT / "models_check.json").write_text(json.dumps(_jsonable(summary), indent=2))
+    print(f"{summary['identical']} of {len(rows)} retrained jobs match the saved positions exactly", flush=True)
+
+
 def alternatives(jobs: int) -> None:
     d = _decision()
     specs = [(lab, d["head"], d["risk_aversion"], tw, s) for lab in _alt_labellers() for tw in TWINS for s in SEEDS]
@@ -260,7 +288,7 @@ def report() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("grid", "alternatives"):
+    for name in ("grid", "alternatives", "models"):
         p = sub.add_parser(name)
         p.add_argument("--jobs", type=int, default=20)
     sub.add_parser("select")
@@ -270,6 +298,8 @@ def main() -> int:
         grid(args.jobs)
     elif args.cmd == "alternatives":
         alternatives(args.jobs)
+    elif args.cmd == "models":
+        models(args.jobs)
     elif args.cmd == "select":
         select()
     else:

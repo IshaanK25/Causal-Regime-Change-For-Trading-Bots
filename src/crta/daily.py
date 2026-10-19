@@ -11,12 +11,14 @@ a* = E[r] / (2 lambda sigma^2) whenever the edge is small next to the risk.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 import gymnasium as gym
 import numpy as np
 import pandas as pd
 from gymnasium import spaces
 
+from crta.agent import save_twin
 from crta.data import FEATURE_COLS, features
 from crta.eval import TURNOVER_COST, strategy_returns
 from crta.policies import HEADS, regime_rank_vector
@@ -234,6 +236,7 @@ def walk_forward_cell(
     passes: int = PASSES,
     min_timesteps: int = MIN_TIMESTEPS,
     ppo_kwargs: dict | None = None,
+    model_dir: Path | str | None = None,
 ) -> tuple[pd.DataFrame, list[dict]]:
     """Train one twin per fold on the rows before the fold, trade the fold, audit it.
 
@@ -241,6 +244,8 @@ def walk_forward_cell(
     are (first test row, end) per fold. Positions carry over between folds. The
     conditioned and monotone twins are audited by verifier v3 with that fold's training
     order and mean baseline. Returns the out-of-fold bars and the per-fold records.
+    With ``model_dir`` each fold's model is saved as fold{k}.zip, its sidecar holding the
+    scaler and start position needed to replay the fold without retraining.
     """
     if twin not in TWINS:
         raise ValueError(f"unknown twin {twin}, expected one of {TWINS}")
@@ -265,6 +270,13 @@ def walk_forward_cell(
             regime_rank=regime_rank_vector(order) if twin == "monotone" else None,
             **(ppo_kwargs or {}),
         )
+        if model_dir is not None:
+            model.crta_meta = {
+                "fold": fold, "twin": twin, "head": head, "risk_aversion": float(risk_aversion), "seed": int(seed),
+                "n_train": int(len(train)), "start_position": carry, "features": list(DAILY_FEATURES),
+                "scaler_mean": scaler.mean.tolist(), "scaler_std": scaler.std.tolist(), "order": order["ranked"],
+            }
+            save_twin(model, Path(model_dir) / f"fold{fold}.zip")
         pos = run_positions(model, test, include, head, scaler, start=carry)
         before = np.concatenate([[carry], pos[:-1]])
         carry = float(pos[-1])

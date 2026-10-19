@@ -6,6 +6,7 @@ import pytest
 import torch as th
 from stable_baselines3 import PPO
 
+from crta.agent import load_twin
 from crta.daily import DAILY_FEATURES, Scaler, audit_predictor, daily_frame, run_positions, train_daily, walk_forward_cell
 from crta.eval import strategy_returns
 
@@ -74,6 +75,25 @@ def test_walk_forward_cell_trades_each_fold_and_audits_only_regime_twins(twin):
         assert ("v3" in fold) == (twin != "blind")
         if twin != "blind":
             assert fold["v3"]["n"] == end - start
+
+
+def test_walk_forward_cell_saves_each_fold_model_and_it_replays_the_fold(tmp_path):
+    daily = _daily()
+    bounds = [(80, 140), (140, len(daily))]
+    bars, _ = walk_forward_cell(daily, bounds, "conditioned", "beta", 2.0, seed=0, passes=1, min_timesteps=256, model_dir=tmp_path)
+    for fold, (start, end) in enumerate(bounds):
+        model, meta = load_twin(tmp_path / f"fold{fold}.zip")
+        assert (meta["fold"], meta["twin"], meta["head"], meta["n_train"]) == (fold, "conditioned", "beta", start)
+        scaler = Scaler(mean=np.array(meta["scaler_mean"]), std=np.array(meta["scaler_std"]))
+        test = daily.iloc[start:end].reset_index(drop=True)
+        pos = run_positions(model, test, True, "beta", scaler, start=meta["start_position"])
+        assert np.array_equal(pos, bars.loc[bars["fold"] == fold, "position"].to_numpy())
+
+
+def test_walk_forward_cell_saves_nothing_without_a_model_dir(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    walk_forward_cell(_daily(), [(80, 140)], "blind", "beta", 2.0, seed=0, passes=1, min_timesteps=256)
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_walk_forward_cell_rejects_an_unknown_twin():

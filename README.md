@@ -90,6 +90,22 @@ uv run pytest -q
 
 The leakage test checks that a truncated history produces the same features as the prefix of the full history. The verification tests check that a regime-following probe passes and that an ignoring policy and an inverted policy fail.
 
+GitHub Actions runs the same tests on Windows with the locked environment on every pull request and every push to master (`.github/workflows/tests.yml`).
+
+## Reproducing the study
+
+One script runs every study in dependency order:
+
+```bash
+.venv-cpu/Scripts/python paper/scripts/reproduce.py --list
+.venv-cpu/Scripts/python paper/scripts/reproduce.py tables --check
+.venv-cpu/Scripts/python paper/scripts/reproduce.py full --jobs 6
+```
+
+`tables` rebuilds every summary table and JSON under `paper/results` from the committed runs without retraining. With `--check` it ends by listing result files that differ from git; an empty list means the run reproduced them. `full` reruns the labelling, the PPO twins, the structured bot, the daily grid and the sensitivity checks first. It takes days of CPU time and skips jobs whose outputs exist, so it resumes after an interruption. `--only <name>` runs one study, for example `--only risk`.
+
+Gold (`GC=F`) and S&P 500 (`^GSPC`) daily candles came from Yahoo Finance through `paper/scripts/fetch_markets.py` and are committed under `paper/results/markets`, so every run reads the same prices. PPO training is deterministic on the CPU: `daily_study.py models` retrained the 45 jobs of the chosen daily cell from scratch and matched the saved positions bit for bit (`paper/results/daily/models_check.json`). Their weights are kept under each job's `models/` folder; those of the guarded tracker's cell are committed.
+
 ## Code map
 
 The package is `src/crta`.
@@ -100,6 +116,7 @@ The package is `src/crta`.
 - `agent.py` is the Gymnasium `TradeEnv` and the two PPO twins. `include_regime` is the only architectural difference: 10 inputs with the four probabilities, 6 without. `train_ppo` is the shared trainer.
 - `verify.py` is ablation, counterfactual, and sensitivity. `audit_bar` is the one-hot verifier. `audit_many_v2` is the in-distribution verifier. `audit_many_v3` ablates to the training-mean probability vector and takes its risk order from `regime_order`, which ranks regimes by the mean-variance position mu/sigma^2 on the training fold.
 - `eval.py` is the walk-forward split and the return statistics; its intervals use a circular block bootstrap. `stats.py` adds the deflated Sharpe ratio and the median and interquartile range across seeds. `pipeline.py` is the 4h probe and the trained run.
+- `kstate.py` is a walk-forward K-state HMM whose states are sorted by mean return, for the sensitivity check on the number of regimes.
 - `daily.py` is the redesigned task: daily long/flat decisions, momentum features and a mean-variance reward. `policies.py` holds its clipped, tanh and Beta heads and the monotone regime head that is faithful by construction. `jump.py` and `wkmeans.py` are the statistical jump model and Wasserstein k-means labellers.
 - `train_ppo(device=...)` and `CRTA_DEVICE` select the PPO device. CPU is the default: on an RTX 4060 laptop GPU one 4h twin trained about twice as slowly as on the CPU, because the 64x64 policy is too small to pay for the transfers. `uv sync` reinstalls the CPU build of torch. The CUDA build maps about 1.5 GB of GPU libraries into every process, so parallel CPU runs use a separate CPU-only environment: `UV_PROJECT_ENVIRONMENT=.venv-cpu uv sync --frozen`, then run the study scripts with `.venv-cpu/Scripts/python`.
 - `paper/scripts/timeframe_study.py` trains the native BTC and ETH twins. Validation trains before 2024-09-22 16:00 UTC and scores until 2025-09-22. The final stage trains before 2025-09-22 16:00 UTC, then scores the holdout year and the live window from 2026-09-22 16:00 UTC. The native recipe is window 2000, reward scale 100, entropy 0.01, 500k steps, 2 threads.

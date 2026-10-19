@@ -22,3 +22,9 @@ paper/results/synthetic_dev/*/frame.parquet
 paper/results/synthetic_dev/*/labels.npz
 paper/results/synthetic_dev/*/baseline_returns.parquet
 paper/results/synthetic_dev/*/labels_*.npz
+# Probability caches of the sensitivity study; sensitivity_study.py rebuilds them.
+paper/results/sensitivity/probs/
+# Daily-study models: the chosen cell under guard_dd is committed; other cells stay local
+# (daily_study.py models rebuilds them exactly).
+paper/results/daily/*/*/*/seed_*/models/
+!paper/results/daily/guard_dd/beta_l5/*/seed_*/models/
