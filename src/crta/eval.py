@@ -28,11 +28,12 @@ def walk_forward_bounds(n: int, n_folds: int = N_FOLDS, min_train: int = MIN_TRA
     return bounds
 
 
-def strategy_returns(position, next_ret, start_position: float = 0.0) -> np.ndarray:
+def strategy_returns(position, next_ret, start_position: float = 0.0, cost: float = TURNOVER_COST) -> np.ndarray:
+    """Log return of each bar: position times the next return, less ``cost`` per unit traded."""
     pos = np.asarray(position, dtype=float)
     nxt = np.asarray(next_ret, dtype=float)
     prev = np.concatenate([[start_position], pos[:-1]])
-    return pos * nxt - TURNOVER_COST * np.abs(pos - prev)
+    return pos * nxt - float(cost) * np.abs(pos - prev)
 
 
 def wealth_curve(returns) -> np.ndarray:

@@ -150,16 +150,21 @@ def build(study: str) -> tuple[pd.DataFrame, list[tuple[int, int]]]:
     return build_frame(frame4h, probs)
 
 
-def build_frame(frame4h: pd.DataFrame, probs) -> tuple[pd.DataFrame, list[tuple[int, int]]]:
-    """The long/flat frame and fold cuts for any 4h frame and regime probabilities."""
+def build_frame(frame4h: pd.DataFrame, probs, cols: tuple[str, ...] = REGIMES,
+                bars_per_week: int = BARS_PER_WEEK) -> tuple[pd.DataFrame, list[tuple[int, int]]]:
+    """The long/flat frame and fold cuts for a model frame and its state probabilities.
+
+    ``cols`` names the probability columns (the four regimes, or K unnamed states) and
+    ``bars_per_week`` sets the momentum lookbacks (42 for 4h crypto, 5 for daily markets).
+    """
     frame4h = frame4h.copy()
     frame4h["timestamp"] = pd.to_datetime(frame4h["timestamp"], utc=True)
     probs = np.asarray(probs, dtype=float)
     out = frame4h.copy()
-    momentum = momentum_features(out["close"], BARS_PER_WEEK, MOMENTUM_WEEKS)
+    momentum = momentum_features(out["close"], bars_per_week, MOMENTUM_WEEKS)
     for col in momentum.columns:
         out[col] = momentum[col].to_numpy()
-    for i, name in enumerate(REGIMES):
+    for i, name in enumerate(cols):
         out[name] = probs[:, i]
     out = out.dropna(subset=[*DAILY_FEATURES, "next_ret"]).reset_index(drop=True)
     bounds = daily_bounds(out["timestamp"], frame4h["timestamp"], walk_forward_bounds(len(frame4h), min_train=MIN_TRAIN))
