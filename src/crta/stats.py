@@ -162,6 +162,47 @@ def seed_sharpe_difference(
     }
 
 
+def cvar(returns, alpha: float = 0.05) -> float:
+    """Conditional value at risk: the mean of the worst ``alpha`` share of returns.
+
+    Reported as a return, so it is negative for a loss; a higher value is less risk.
+    """
+    if not 0.0 < float(alpha) < 1.0:
+        raise ValueError(f"alpha must lie in (0, 1), got {alpha}")
+    r = np.sort(np.asarray(returns, dtype=float))
+    k = max(1, int(np.ceil(float(alpha) * len(r))))
+    return float(r[:k].mean())
+
+
+def block_bootstrap_difference(returns_a, returns_b, stat, n_boot: int = 2000, block: int | None = None,
+                               seed: int = 42, confidence: float = 0.95) -> dict:
+    """stat(a) - stat(b) with a paired circular-block bootstrap interval.
+
+    Both series are resampled on the same bars, so the interval reflects how much the
+    difference itself moves with the sample. The block defaults to ceil(sqrt(bars)).
+    """
+    a = np.asarray(returns_a, dtype=float)
+    b = np.asarray(returns_b, dtype=float)
+    if a.shape != b.shape or a.ndim != 1:
+        raise ValueError(f"need two equal-length 1-d series, got {a.shape} and {b.shape}")
+    n = len(a)
+    block = int(np.ceil(np.sqrt(n))) if block is None else int(block)
+    rng = np.random.default_rng(seed)
+    idx = circular_block_indices(n, block, int(n_boot), rng)
+    draws = np.array([stat(a[i]) - stat(b[i]) for i in idx])
+    tail = (1.0 - confidence) / 2.0 * 100.0
+    low, high = np.percentile(draws, [tail, 100.0 - tail])
+    return {
+        "point": float(stat(a) - stat(b)),
+        "low": float(low),
+        "high": float(high),
+        "share_at_or_below_zero": float(np.mean(draws <= 0.0)),
+        "block": block,
+        "n_boot": int(n_boot),
+        "confidence": confidence,
+    }
+
+
 def seed_summary(values) -> dict:
     """Median and interquartile range across seeds, with mean and standard deviation beside them."""
     clean = np.asarray([v for v in values if v is not None and np.isfinite(v)], dtype=float)
