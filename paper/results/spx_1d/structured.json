@@ -1,0 +1,120 @@
+{
+  "market": "spx",
+  "periods_per_year": 252,
+  "bounds": [
+    [
+      1040,
+      2443
+    ],
+    [
+      2443,
+      3846
+    ],
+    [
+      3846,
+      5249
+    ],
+    [
+      5249,
+      6652
+    ]
+  ],
+  "folds_2_3": {
+    "conditioned": {
+      "sharpe": 0.4730793497335665,
+      "max_drawdown": -0.2242201065430306,
+      "faithful_v3": 0.40841054882394867
+    },
+    "blind": {
+      "sharpe": 0.3755115266767454,
+      "max_drawdown": -0.07860225636169127
+    },
+    "gap": {
+      "point": 0.0975678230568211,
+      "low": -0.4103227413808774,
+      "high": 0.6098518418520656,
+      "share_at_or_below_zero": 0.365,
+      "n_seeds": 1,
+      "n_bars": 2806,
+      "block": 53,
+      "n_boot": 2000,
+      "confidence": 0.95
+    },
+    "baselines": {
+      "buy_hold": {
+        "sharpe": 0.6479749053025953,
+        "total_return": 2.6469942882889694,
+        "max_drawdown": -0.3392496000265326
+      },
+      "regime_rule": {
+        "sharpe": 0.3719342832659309,
+        "total_return": 0.7818096090352067,
+        "max_drawdown": -0.2768429021573481
+      },
+      "momentum_2w": {
+        "sharpe": 0.5317008413105606,
+        "total_return": 0.8555166165929711,
+        "max_drawdown": -0.14209550505834445
+      },
+      "momentum_4w": {
+        "sharpe": 0.6429872391009874,
+        "total_return": 1.1204313351022717,
+        "max_drawdown": -0.1767426671861858
+      },
+      "momentum_8w": {
+        "sharpe": 0.488821116144818,
+        "total_return": 0.8053581515998445,
+        "max_drawdown": -0.2557989642066313
+      }
+    }
+  },
+  "all_folds": {
+    "conditioned": {
+      "sharpe": 0.3450660193314106,
+      "max_drawdown": -0.2242201065430306,
+      "faithful_v3": 0.20420527441197434
+    },
+    "blind": {
+      "sharpe": 0.275655793789851,
+      "max_drawdown": -0.07860225636169138
+    },
+    "gap": {
+      "point": 0.06941022554155962,
+      "low": -0.2551383307389791,
+      "high": 0.4052954744932573,
+      "share_at_or_below_zero": 0.326,
+      "n_seeds": 1,
+      "n_bars": 5612,
+      "block": 75,
+      "n_boot": 2000,
+      "confidence": 0.95
+    },
+    "baselines": {
+      "buy_hold": {
+        "sharpe": 0.4555957248250846,
+        "total_return": 5.7633142728279605,
+        "max_drawdown": -0.5677538774277285
+      },
+      "regime_rule": {
+        "sharpe": 0.31256209269274116,
+        "total_return": 1.5800388084358077,
+        "max_drawdown": -0.38208500702783266
+      },
+      "momentum_2w": {
+        "sharpe": -0.008671259400102067,
+        "total_return": -0.02131985954841209,
+        "max_drawdown": -0.5340022738486514
+      },
+      "momentum_4w": {
+        "sharpe": 0.2612446695793648,
+        "total_return": 0.856628394848213,
+        "max_drawdown": -0.3935355087819167
+      },
+      "momentum_8w": {
+        "sharpe": 0.24339306727427237,
+        "total_return": 0.7987602815924089,
+        "max_drawdown": -0.36235307306002085
+      }
+    }
+  }
+}
