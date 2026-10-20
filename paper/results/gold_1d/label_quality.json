@@ -1,0 +1,38 @@
+{
+  "market": "gold",
+  "labeller": "guard_dd",
+  "labeller_version": "filtered-scaled-guard-1",
+  "n_bars": 6512,
+  "first": "2000-10-17 00:00:00+00:00",
+  "last": "2026-09-29 00:00:00+00:00",
+  "quality": {
+    "n": 5432,
+    "bull_bars": 3349,
+    "bear_bars": 2083,
+    "label_share": {
+      "bull": 0.20600147275405006,
+      "bear": 0.30983063328424154,
+      "calm": 0.2847938144329897,
+      "crisis": 0.19937407952871872
+    },
+    "bull_labelled_bull": 0.2782920274708868,
+    "bull_labelled_calm": 0.4252015527022992,
+    "bear_labelled_bear_or_crisis": 0.8511761881901104,
+    "bear_labelled_calm": 0.059049447911665866,
+    "bear_labelled_bull": 0.08977436389822371,
+    "confusion": {
+      "bull": {
+        "bull": 932,
+        "bear": 641,
+        "calm": 1424,
+        "crisis": 352
+      },
+      "bear": {
+        "bull": 187,
+        "bear": 1042,
+        "calm": 123,
+        "crisis": 731
+      }
+    }
+  }
+}

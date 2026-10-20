@@ -42,7 +42,7 @@ from crta.daily import LONG_FLAT_DELTAS  # noqa: E402
 from crta.data import FEATURE_COLS, HMM_COLS  # noqa: E402
 from crta.eval import PERIODS, walk_forward_bounds  # noqa: E402
 from crta.leakage import delay_profile, lag_audit, lead_rows  # noqa: E402
-from crta.regime import LEGACY_V1, REGIMES, track  # noqa: E402
+from crta.regime import LEGACY_V1, track  # noqa: E402
 from crta.structured import walk_forward_structured  # noqa: E402
 from crta.synthetic import DEFAULT_MARKET, filtered_probs, window_smoothed_probs  # noqa: E402
 from crta.verify import audit_many_v3, empirical_banks, reference_weights, regime_order  # noqa: E402
@@ -101,7 +101,7 @@ def leak() -> None:
               f"drop {audit['drop']:+.2f} [{audit['low']:+.2f}, {audit['high']:+.2f}] flagged {audit['flagged']}", flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(results).to_csv(OUT / "leak_test.csv", index=False)
-    (OUT / "leak_test.json").write_text(json.dumps(_jsonable({"rule": __doc__.split("leak        ")[1].split("\nthresholds")[0], "inputs": results}), indent=2))
+    (OUT / "leak_test.json").write_text(json.dumps(_jsonable({"rule": __doc__.split("leak        ")[1].split("\nprofile")[0], "inputs": results}), indent=2))
 
 
 def profile(path: int = 100) -> None:

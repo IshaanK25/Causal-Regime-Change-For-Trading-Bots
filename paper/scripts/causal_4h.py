@@ -43,7 +43,7 @@ from crta.baselines import baseline_positions  # noqa: E402
 from crta.data import HMM_COLS, HMM_COLS_DD, drawdown  # noqa: E402
 from crta.dating import hindsight_phases, label_quality  # noqa: E402
 from crta.eval import PERIODS, sharpe, strategy_returns, walk_forward_bounds  # noqa: E402
-from crta.regime import LABELLER_VERSION, REGIMES, TIER1_V2, track_v2  # noqa: E402
+from crta.regime import LABELLER_VERSION, TIER1_V2, labels_current, track_v2  # noqa: E402
 from crta.report import label_statistics  # noqa: E402
 from crta.stats import deflated_sharpe, paired_seed_test, per_period_sharpe, seed_sharpe_difference, seed_summary  # noqa: E402
 from crta.verify import audit_many_v3, empirical_banks, reference_weights, regime_order  # noqa: E402
@@ -71,8 +71,10 @@ def prepare(labeller: str) -> None:
     out = out_dir(labeller)
     out.mkdir(parents=True, exist_ok=True)
     if (out / "labels.npz").exists() and (out / "frame.parquet").exists():
-        print("labels already prepared", flush=True)
-        return
+        if labels_current(out / "label_quality.json"):
+            print("labels already prepared", flush=True)
+            return
+        print(f"labels came from another labeller version; relabelling with {LABELLER_VERSION}", flush=True)
     t0 = time.time()
     frame = load_frozen_frame()
     frame["drawdown"] = drawdown(frame["close"])

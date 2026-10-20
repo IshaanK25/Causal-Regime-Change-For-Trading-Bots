@@ -2,6 +2,7 @@
   "study": "longflat_4h",
   "recipe": "study",
   "settings": {
+    "agent": "ppo",
     "passes": 10,
     "gamma": 0.99
   },

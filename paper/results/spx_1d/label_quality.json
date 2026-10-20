@@ -1,0 +1,38 @@
+{
+  "market": "spx",
+  "labeller": "guard_dd",
+  "labeller_version": "filtered-scaled-guard-1",
+  "n_bars": 6692,
+  "first": "2000-02-18 00:00:00+00:00",
+  "last": "2026-09-29 00:00:00+00:00",
+  "quality": {
+    "n": 5612,
+    "bull_bars": 5069,
+    "bear_bars": 543,
+    "label_share": {
+      "bull": 0.16589451176051317,
+      "bear": 0.03599429793300071,
+      "calm": 0.7681753385602281,
+      "crisis": 0.02993585174625802
+    },
+    "bull_labelled_bull": 0.1564411126454922,
+    "bull_labelled_calm": 0.801736042611955,
+    "bear_labelled_bear_or_crisis": 0.29097605893186,
+    "bear_labelled_calm": 0.4548802946593002,
+    "bear_labelled_bull": 0.2541436464088398,
+    "confusion": {
+      "bull": {
+        "bull": 793,
+        "bear": 88,
+        "calm": 4064,
+        "crisis": 124
+      },
+      "bear": {
+        "bull": 138,
+        "bear": 114,
+        "calm": 247,
+        "crisis": 44
+      }
+    }
+  }
+}

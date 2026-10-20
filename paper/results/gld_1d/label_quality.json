@@ -1,0 +1,38 @@
+{
+  "market": "gld",
+  "labeller": "guard_dd",
+  "labeller_version": "filtered-scaled-guard-1",
+  "n_bars": 5466,
+  "first": "2005-01-06 00:00:00+00:00",
+  "last": "2026-09-29 00:00:00+00:00",
+  "quality": {
+    "n": 4386,
+    "bull_bars": 2593,
+    "bear_bars": 1793,
+    "label_share": {
+      "bull": 0.2763337893296854,
+      "bear": 0.26766985864113085,
+      "calm": 0.3378932968536252,
+      "crisis": 0.1181030551755586
+    },
+    "bull_labelled_bull": 0.3767836482838411,
+    "bull_labelled_calm": 0.4022367913613575,
+    "bear_labelled_bear_or_crisis": 0.6240936977133296,
+    "bear_labelled_calm": 0.24484104852203012,
+    "bear_labelled_bull": 0.13106525376464026,
+    "confusion": {
+      "bull": {
+        "bull": 977,
+        "bear": 410,
+        "calm": 1043,
+        "crisis": 163
+      },
+      "bear": {
+        "bull": 235,
+        "bear": 764,
+        "calm": 439,
+        "crisis": 355
+      }
+    }
+  }
+}

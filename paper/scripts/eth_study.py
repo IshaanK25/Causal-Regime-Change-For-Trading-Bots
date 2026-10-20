@@ -35,7 +35,7 @@ from crta.data import model_frame, resample_ohlcv  # noqa: E402
 from crta.dating import hindsight_phases, label_quality  # noqa: E402
 from crta.eval import PERIODS, max_drawdown, strategy_returns  # noqa: E402
 from crta.leakage import delay_profile, lag_audit  # noqa: E402
-from crta.regime import LABELLER_VERSION, REGIMES, track_v2  # noqa: E402
+from crta.regime import LABELLER_VERSION, REGIMES, labels_current, track_v2  # noqa: E402
 from crta.report import label_statistics  # noqa: E402
 from labeller_study import score  # noqa: E402
 from position_study import RESULTS  # noqa: E402
@@ -57,8 +57,10 @@ def _load() -> tuple[pd.DataFrame, dict]:
 def prepare() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     if (OUT / "frame.parquet").exists() and (OUT / "labels.npz").exists():
-        print("ETH already prepared", flush=True)
-        return
+        if labels_current(OUT / "label_quality.json"):
+            print("ETH already prepared", flush=True)
+            return
+        print(f"ETH labels came from another labeller version; relabelling with {LABELLER_VERSION}", flush=True)
     t0 = time.time()
     hours = pd.read_parquet(HISTORY)
     candles = resample_ohlcv(hours, "4h")

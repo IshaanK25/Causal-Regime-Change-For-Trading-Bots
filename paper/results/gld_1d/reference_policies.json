@@ -1,0 +1,87 @@
+{
+  "n": 4386,
+  "pass_rate": {
+    "faithful": 0.9835841313269493,
+    "ignore": 0.0,
+    "inverted": 0.0
+  },
+  "testable_share": {
+    "faithful": 1.0,
+    "ignore": 1.0,
+    "inverted": 1.0
+  },
+  "folds": [
+    {
+      "train_end": 1080,
+      "order": [
+        "calm",
+        "bear",
+        "bull",
+        "crisis"
+      ],
+      "mv_position": {
+        "bull": 2.140394595426627,
+        "bear": 8.760884395155129,
+        "calm": 11.404721199795652,
+        "crisis": -0.3591203947313453
+      },
+      "faithful": 0.9890510948905109,
+      "ignore": 0.0,
+      "inverted": 0.0
+    },
+    {
+      "train_end": 2176,
+      "order": [
+        "bear",
+        "calm",
+        "bull",
+        "crisis"
+      ],
+      "mv_position": {
+        "bull": 1.741144954615352,
+        "bear": 9.017581526899933,
+        "calm": 4.475197972765767,
+        "crisis": 0.40596980382335324
+      },
+      "faithful": 0.9927007299270073,
+      "ignore": 0.0,
+      "inverted": 0.0
+    },
+    {
+      "train_end": 3272,
+      "order": [
+        "bear",
+        "calm",
+        "bull",
+        "crisis"
+      ],
+      "mv_position": {
+        "bull": 1.4212328910049665,
+        "bear": 6.048528532215026,
+        "calm": 4.1014760260590375,
+        "crisis": -0.7324194038623082
+      },
+      "faithful": 0.9781021897810219,
+      "ignore": 0.0,
+      "inverted": 0.0
+    },
+    {
+      "train_end": 4368,
+      "order": [
+        "bear",
+        "calm",
+        "bull",
+        "crisis"
+      ],
+      "mv_position": {
+        "bull": 1.4072021522620575,
+        "bear": 5.838684404326441,
+        "calm": 4.185203147081502,
+        "crisis": -0.10225586175537982
+      },
+      "faithful": 0.9744990892531876,
+      "ignore": 0.0,
+      "inverted": 0.0
+    }
+  ]
+}

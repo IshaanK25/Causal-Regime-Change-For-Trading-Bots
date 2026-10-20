@@ -7,7 +7,9 @@ next bar's return, so it is kept only to reproduce and audit the published runs.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 from hmmlearn.hmm import GaussianHMM
@@ -29,6 +31,14 @@ POSTERIORS = ("filtered", "smoothed")
 SCALES = ("burn", "raw")
 # Changes whenever the same input gets different labels, so label caches go stale.
 LABELLER_VERSION = "filtered-scaled-guard-1"
+
+
+def labels_current(quality_path) -> bool:
+    """Whether the study labels recorded in ``quality_path`` came from this LABELLER_VERSION."""
+    path = Path(quality_path)
+    if not path.exists():
+        return False
+    return json.loads(path.read_text()).get("labeller_version") == LABELLER_VERSION
 # The published pipeline: six-week burn-in, raw-unit matching and in-window smoothing.
 # For leakage audits and reproductions only.
 LEGACY_V1 = {"burn": 252, "posterior": "smoothed", "scale": "raw", "warm": 0}
