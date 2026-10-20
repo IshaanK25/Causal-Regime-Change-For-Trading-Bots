@@ -41,7 +41,7 @@ from crta.data import model_frame  # noqa: E402
 from crta.dating import hindsight_phases, label_quality  # noqa: E402
 from crta.eval import max_drawdown, strategy_returns  # noqa: E402
 from crta.leakage import delay_profile, lag_audit  # noqa: E402
-from crta.regime import LABELLER_VERSION, REGIMES, track_v2  # noqa: E402
+from crta.regime import LABELLER_VERSION, REGIMES, labels_current, track_v2  # noqa: E402
 from crta.stats import seed_sharpe_difference  # noqa: E402
 from crta.structured import walk_forward_structured  # noqa: E402
 from position_study import RECIPES, _decision, build_frame  # noqa: E402
@@ -93,11 +93,14 @@ def prepare(market: str) -> None:
     """Model frame and labels. With labels committed, only the frame is rebuilt from the prices."""
     out = out_dir(market)
     out.mkdir(parents=True, exist_ok=True)
-    if (out / "frame.parquet").exists() and (out / "labels.npz").exists():
+    current = (out / "labels.npz").exists() and labels_current(out / "label_quality.json")
+    if (out / "labels.npz").exists() and not current:
+        print(f"{market} labels came from another labeller version; relabelling with {LABELLER_VERSION}", flush=True)
+    if (out / "frame.parquet").exists() and current:
         print(f"{market} already prepared", flush=True)
         return
     t0 = time.time()
-    if (out / "labels.npz").exists():
+    if current:
         frame = model_frame(load_history(market, strict=True))
         n_labels = len(np.load(out / "labels.npz")["probs"])
         if n_labels != len(frame):
