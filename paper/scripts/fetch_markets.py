@@ -6,7 +6,8 @@
 The prices are not in the repository: Yahoo's terms do not allow redistributing them.
 Download them once before the gold and S&P 500 studies. markets/manifest.json records the
 row count, date range and a checksum of the prices the study used, and every download is
-checked against it, because Yahoo can revise past prices.
+checked against it, because Yahoo can revise past prices. A download replaces the saved
+file only when it matches; otherwise it is kept beside it and the script exits with 1.
 
 Usage:
   uv run --no-project --with yfinance --with pyarrow python paper/scripts/fetch_markets.py
@@ -33,6 +34,10 @@ DECIMALS = 6
 
 def history_path(name: str) -> Path:
     return OUT / f"{name}_1d_history.parquet"
+
+
+def download_path(name: str) -> Path:
+    return OUT / f"{name}_1d_history.download.parquet"
 
 
 def price_checksum(frame: pd.DataFrame) -> str:
@@ -88,6 +93,29 @@ def fetch(ticker: str) -> pd.DataFrame:
     return out[["timestamp", *OHLCV]].dropna(subset=["close"]).reset_index(drop=True)
 
 
+def update(name: str, fetcher, manifest: dict) -> bool:
+    """Download beside the saved file; replace it only with the study's prices.
+
+    A download that matches the manifest replaces the saved file. One that does not is
+    kept beside it as ``*.download.parquet``, unless there is no saved file yet, in which
+    case it becomes the saved file. Returns whether the download matched.
+    """
+    OUT.mkdir(parents=True, exist_ok=True)
+    fresh, saved = download_path(name), history_path(name)
+    frame = fetcher()
+    frame.to_parquet(fresh, index=False)
+    ok, message = check(name, frame, manifest)
+    if ok or not saved.exists():
+        fresh.replace(saved)
+    if ok:
+        print(f"matches {message}", flush=True)
+    elif saved.exists() and fresh.exists():
+        print(f"WARNING, differs from {message}; kept {saved.name}, new download in {fresh.name}", flush=True)
+    else:
+        print(f"WARNING, differs from {message}; saved it as {saved.name}, results will differ", flush=True)
+    return ok
+
+
 def write_manifest() -> None:
     files = {}
     for name, ticker in TICKERS.items():
@@ -107,14 +135,9 @@ def main() -> int:
     if args.write_manifest:
         write_manifest()
         return 0
-    OUT.mkdir(parents=True, exist_ok=True)
     manifest = load_manifest()
-    for name, ticker in TICKERS.items():
-        frame = fetch(ticker)
-        frame.to_parquet(history_path(name), index=False)
-        ok, message = check(name, frame, manifest)
-        print(("matches " if ok else "WARNING, differs from ") + message, flush=True)
-    return 0
+    matched = [update(name, lambda ticker=ticker: fetch(ticker), manifest) for name, ticker in TICKERS.items()]
+    return 0 if all(matched) else 1
 
 
 if __name__ == "__main__":
