@@ -33,3 +33,4 @@ paper/results/daily/*/*/*/seed_*/models/
 paper/results/markets/*.parquet
 paper/results/gold_1d/frame.parquet
 paper/results/spx_1d/frame.parquet
+paper/results/gld_1d/frame.parquet

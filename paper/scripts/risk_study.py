@@ -54,6 +54,7 @@ MARKETS = {
     "eth_4h": (RES / "eth_4h" / "frame.parquet", RES / "eth_4h" / "labels.npz", "probs", 6 * 365, 42),
     "gold_1d": (RES / "gold_1d" / "frame.parquet", RES / "gold_1d" / "labels.npz", "probs", 252, 5),
     "spx_1d": (RES / "spx_1d" / "frame.parquet", RES / "spx_1d" / "labels.npz", "probs", 252, 5),
+    "gld_1d": (RES / "gld_1d" / "frame.parquet", RES / "gld_1d" / "labels.npz", "probs", 252, 5),
 }
 SWITCHES = ("switch", "crisis switch")
 

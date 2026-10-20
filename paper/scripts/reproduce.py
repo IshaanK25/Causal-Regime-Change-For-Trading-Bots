@@ -34,9 +34,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = Path(__file__).resolve().parent
 STRUCTURED = "structured_l2_0.1"
 DEV_PATHS = (100, 101, 102, 103)
-MARKET_FILES = tuple(ROOT / "paper" / "results" / "markets" / f"{m}_1d_history.parquet" for m in ("gold", "spx"))
+MARKET_FILES = tuple(ROOT / "paper" / "results" / "markets" / f"{m}_1d_history.parquet" for m in ("gold", "spx", "gld"))
 # Steps that read the downloaded gold and S&P 500 prices or the frames built from them.
-PRICE_STEPS = ("gold", "spx", "risk", "sensitivity")
+PRICE_STEPS = ("gold", "spx", "gld", "risk", "sensitivity")
 FETCH = "uv run --no-project --with yfinance --with pyarrow python paper/scripts/fetch_markets.py"
 
 
@@ -96,7 +96,7 @@ def _steps() -> tuple[Step, ...]:
         Step("eth", "tables", "eth_study.py", ("structured",)),
         *(
             Step(market, tier, "daily_market_study.py", (cmd, "--market", market))
-            for market in ("gold", "spx")
+            for market in ("gold", "spx", "gld")
             for tier, cmd in (("tables", "prepare"), ("tables", "audit"), ("tables", "structured"))
         ),
         # Risk control on every market, then the sensitivity checks.

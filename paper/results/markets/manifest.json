@@ -17,6 +17,13 @@
       "first": "2000-08-30",
       "last": "2026-09-30",
       "sha256": "1fa279719fe7015a2aef5a9dd0476d9477b93ebe7e399d1f6543b47e9de561ee"
+    },
+    "gld": {
+      "ticker": "GLD",
+      "rows": 5500,
+      "first": "2004-11-18",
+      "last": "2026-09-30",
+      "sha256": "904bbeb5db17e5ec20aead8a9206563f5ee717b463f1cd0279314aa905a52c7c"
     }
   }
 }

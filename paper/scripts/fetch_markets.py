@@ -1,7 +1,8 @@
 """Daily S&P 500 and gold candles from Yahoo Finance, saved under paper/results/markets.
 
   spx   ^GSPC, the S&P 500 index
-  gold  GC=F, continuous front-month COMEX gold futures
+  gold  GC=F, continuous front-month COMEX gold futures (not roll-adjusted)
+  gld   GLD, the SPDR Gold Shares ETF: gold without futures rolls, from November 2004
 
 The prices are not in the repository: Yahoo's terms do not allow redistributing them.
 Download them once before the gold and S&P 500 studies. markets/manifest.json records the
@@ -26,7 +27,7 @@ import pandas as pd
 
 OUT = Path(__file__).resolve().parents[2] / "paper" / "results" / "markets"
 MANIFEST = OUT / "manifest.json"
-TICKERS = {"spx": "^GSPC", "gold": "GC=F"}
+TICKERS = {"spx": "^GSPC", "gold": "GC=F", "gld": "GLD"}
 START, END = "2000-01-01", "2026-10-01"
 OHLCV = ["open", "high", "low", "close", "volume"]
 DECIMALS = 6

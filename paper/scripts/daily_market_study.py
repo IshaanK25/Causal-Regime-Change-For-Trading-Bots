@@ -48,7 +48,7 @@ from position_study import RECIPES, _decision, build_frame  # noqa: E402
 from rerun_4h import _jsonable  # noqa: E402
 
 RES = ROOT / "paper" / "results"
-MARKETS = {"gold": "gold_1d", "spx": "spx_1d"}
+MARKETS = {"gold": "gold_1d", "spx": "spx_1d", "gld": "gld_1d"}
 PERIODS = 252
 BARS_PER_WEEK = 5
 MIN_TRAIN = 1080
