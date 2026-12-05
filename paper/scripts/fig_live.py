@@ -72,6 +72,7 @@ def _panels(subs: dict, path: Path, shape: tuple, width: float, height: float, l
 
 def main() -> None:
     style.apply()
+    FIG.mkdir(parents=True, exist_ok=True)
     days = mdates.DayLocator
     live = {f"BTC {NAMES[tf]}": _segment("BTC", tf, "live") for tf in ("15m", "1h", "4h")}
     _panels(live, FIG / "live_equity.pdf", (3, 1), style.COL, 3.6, lambda tz: days(interval=4, tz=tz), "%d %b")
