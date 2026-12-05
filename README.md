@@ -19,7 +19,7 @@ cd Causal-Regime-Change-For-Trading-Bots
 uv sync
 ```
 
-`uv sync` installs the exact versions pinned in `uv.lock`, including the CPU build of PyTorch. Training uses the CPU by default. The policy network is only 64x64, so moving it to a GPU makes training slower, not faster.
+`uv sync` installs the exact versions pinned in `uv.lock`. Training uses the CPU by default. The policy network is only 64x64, and on the laptop GPU we tried, a training run took about twice as long as on the CPU.
 
 ## Quick tour
 
@@ -84,26 +84,22 @@ The study scripts use later versions of these tests. `audit_many_v2` takes the f
 
 ### Guards against look-ahead
 
-- Regime probabilities are filtered: the probability for a bar uses candles up to and including that bar. The smoothed settings `LEGACY_V1` and `LEGACY_V2` in `crta.regime` remain only so the audits have a known leaky case to catch.
+- Regime probabilities are filtered: the probability for a bar uses candles up to and including that bar. `LEGACY_V1` and `LEGACY_V2` in `crta.regime` rebuild the labels of the first pipeline, which smoothed within each window. They are kept only for leakage audits and reproductions.
 - `crta.leakage` holds the delay test. Feeding the regime input one or more bars late should cost a real-time signal very little. If a short delay wipes out the gain, the input was very likely computed from later prices.
-- Unit tests recompute features on a cut-off price history and require them to equal the full-history values on the shared rows, and they check that each labeller ignores rows added after the bar being labelled.
+- Unit tests recompute features on a cut-off price history and require them to equal the full-history values on the shared rows, and they check that the labellers ignore rows added after the bar being labelled.
 
 ## Rebuilding the study
 
-`paper/scripts/reproduce.py` runs every study script in dependency order. Runs with many workers are best done from a CPU-only environment, because the CUDA build of PyTorch loads about 1.5 GB of libraries into each process:
+`paper/scripts/reproduce.py` runs every study script in dependency order:
 
 ```bash
-UV_PROJECT_ENVIRONMENT=.venv-cpu uv sync --frozen
+uv run python paper/scripts/reproduce.py --list            # print every step
+uv run python paper/scripts/reproduce.py tables --check    # rebuild tables from the saved runs, no training
+uv run python paper/scripts/reproduce.py full --jobs 6     # retrain everything; takes days of CPU time
+uv run python paper/scripts/reproduce.py tables --only risk
 ```
 
-Then call that environment's Python (`.venv-cpu/Scripts/python` on Windows, `.venv-cpu/bin/python` on macOS and Linux):
-
-```bash
-python paper/scripts/reproduce.py --list            # print every step
-python paper/scripts/reproduce.py tables --check    # rebuild tables from the saved runs, no training
-python paper/scripts/reproduce.py full --jobs 6     # retrain everything; takes days of CPU time
-python paper/scripts/reproduce.py tables --only risk
-```
+We ran the studies on Windows, where PyPI's PyTorch is the CPU build, from a second environment made with `UV_PROJECT_ENVIRONMENT=.venv-cpu uv sync --frozen` and called as `.venv-cpu/Scripts/python`. A CUDA build of PyTorch loads about 1.5 GB of GPU libraries into every worker process, so keep parallel runs on a CPU build.
 
 - `tables` reads the committed bars, labels and model weights. With `--check` it ends with a list of result files that no longer match git. An empty list means the committed results were reproduced.
 - `full` retrains everything. Each step skips jobs whose output already exists, so a stopped run can simply be restarted. Delete a folder under `paper/results/` to make that part run again.
@@ -118,7 +114,7 @@ The download is compared with the row counts, dates and checksums in `paper/resu
 | `--only` | Script | What it covers |
 |---|---|---|
 | `synthetic` | `synthetic_study.py` | a generated market in which the regime sets the next return, with labels and agents on it |
-| `btc` | `causal_4h.py`, `leakage_audit.py`, `label_quality.py` | BTC/USDT at 4h: labels, PPO pairs, the delay test, label accuracy against hindsight dating |
+| `btc` | `causal_4h.py`, `leakage_audit.py`, `label_quality.py` | BTC/USDT at 4h: labels, PPO pairs, the delay test on the first 4h run, label accuracy against hindsight dating |
 | `position` | `position_study.py` | long/flat PPO and the mean-variance agent at 4h |
 | `daily` | `daily_study.py` | a grid of daily long/flat PPO agents on BTC |
 | `labellers` | `labeller_study.py` | the HMM against a statistical jump model or Wasserstein k-means |
