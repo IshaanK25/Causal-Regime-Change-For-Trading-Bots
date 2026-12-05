@@ -1,6 +1,6 @@
 # Changelog
 
-Defaults reproduce the trainer and the tracker as of `af843a5`. Every new flag is off, or set to the previous behavior, unless a YAML file says otherwise.
+Defaults reproduce the trainer and the tracker as of `a139fdb`. Every new flag is off, or set to the previous behavior, unless a YAML file says otherwise.
 
 ## Baseline
 

@@ -1,5 +1,5 @@
 {
-  "source_commit": "af843a55f7dfc46711b650564ae1ea1bf075aeb6",
+  "source_commit": "a139fdb41d80e320f6608698393d0492e7141802",
   "note": "Published timeframe JSON reused after the fields were checked against the paper. The 500k twins were not retrained for this record. The synthetic probe was re-run.",
   "smoke": {
     "command": "python -m crta.pipeline --probe --synthetic",
