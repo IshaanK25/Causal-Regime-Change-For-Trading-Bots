@@ -14,7 +14,7 @@ The repository also holds every script and saved run from our study of regime-aw
 You need Python 3.11 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/VaradDurge/Causal-Regime-Change-For-Trading-Bots.git
+git clone https://github.com/IshaanK25/Causal-Regime-Change-For-Trading-Bots.git
 cd Causal-Regime-Change-For-Trading-Bots
 uv sync
 ```
